@@ -65,3 +65,12 @@ jobs:
         run: make test-reference
       - name: Run installed CLI end-to-end tests
         run: make test-e2e
+      - name: Build restricted Linux worker
+        run: |
+          scanner_dir=$(mktemp -d "$RUNNER_TEMP/erechnung-scanner.XXXXXX")
+          uv run --locked python scripts/make_test_scanner_snapshot.py "$scanner_dir"
+          docker build --build-context validators=.local/validators \
+            --build-context scanner="$scanner_dir" \
+            -f deploy/sandbox/Dockerfile --iidfile "$RUNNER_TEMP/erechnung-worker.id" .
+      - name: Verify the isolated Linux worker
+        run: ERECHNUNG_WORKER_IMAGE="$(cat "$RUNNER_TEMP/erechnung-worker.id")" make test-worker
