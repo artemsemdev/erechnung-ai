@@ -20,7 +20,9 @@ from .pilot.admission import (
     CapacityReached,
     DocumentEnvelope,
     SecurityStatus,
+    StaleWork,
 )
+from .pilot.worker import DockerProcess, process_receipt
 from .store import IntakeStore
 from .validators import JavaValidator
 
@@ -29,6 +31,13 @@ EXIT_CODES: Final = {
     Disposition.NEEDS_REVIEW: 2,
     Disposition.BLOCKED: 3,
     Disposition.UNSUPPORTED: 4,
+}
+SECURITY_EXIT_CODES: Final = {
+    SecurityStatus.ADMITTED: 0,
+    SecurityStatus.QUARANTINED: 3,
+    SecurityStatus.UNSUPPORTED: 4,
+    SecurityStatus.DEFERRED: 2,
+    SecurityStatus.REVIEW_REQUIRED: 2,
 }
 
 
@@ -84,34 +93,63 @@ def main(argv: list[str] | None = None) -> int:
     admit.add_argument(
         "--claimed-type", type=DocumentEnvelope, choices=list(DocumentEnvelope)
     )
+    process = actions.add_parser(
+        "process", help="Screen and process one admitted pilot receipt."
+    )
+    process.add_argument("receipt")
+    process.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    process.add_argument("--policy-version", default="m2-v1")
+    process.add_argument(
+        "--image", required=True, help="Local Docker image ID, in sha256 form."
+    )
+    process.add_argument(
+        "--docker-socket", type=Path, default=Path("/var/run/docker.sock")
+    )
     args = parser.parse_args(argv)
 
-    if args.action == "admit":
+    if args.action in {"admit", "process"}:
         try:
             gate = AdmissionGate(
                 args.store, AdmissionPolicy(version=args.policy_version)
             )
-            receipt = gate.submit(args.spool, args.filename, claimed=args.claimed_type)
+            if args.action == "admit":
+                receipt = gate.submit(
+                    args.spool, args.filename, claimed=args.claimed_type
+                )
+            else:
+                processed = process_receipt(
+                    gate, args.receipt, DockerProcess(args.docker_socket, args.image)
+                )
+                if processed is None:
+                    return _report_error(
+                        "RECEIPT_NOT_AVAILABLE",
+                        "The receipt is not eligible for new processing.",
+                    )
+                receipt = processed
         except CapacityReached:
             return _report_error(
                 "AUDIT_CAPACITY_REACHED", "The intake audit is at capacity."
             )
-        except ValidationError:
+        except ValueError:
             return _report_error(
-                "ADMISSION_POLICY_INVALID", "Use a valid admission policy version."
+                "PILOT_CONFIG_INVALID", "Use a valid pilot configuration."
+            )
+        except KeyError:
+            return _report_error(
+                "RECEIPT_UNKNOWN", "The admission receipt was not found."
+            )
+        except StaleWork:
+            return _report_error(
+                "RECEIPT_STALE", "The active receipt revision changed."
             )
         except (OSError, sqlite3.Error):
             return _report_error(
                 "ADMISSION_IO_FAILED", "Could not record the pilot intake decision."
             )
         print(receipt.model_dump_json())
-        return {
-            SecurityStatus.ADMITTED: 0,
-            SecurityStatus.QUARANTINED: 3,
-            SecurityStatus.UNSUPPORTED: 4,
-            SecurityStatus.DEFERRED: 2,
-            SecurityStatus.REVIEW_REQUIRED: 2,
-        }[receipt.status]
+        return SECURITY_EXIT_CODES[receipt.status]
 
     try:
         if not args.invoice.is_file():

@@ -48,4 +48,5 @@ markers = [
   "component: exercises application components with real SQLite or synthetic invoice cases",
   "integration: external reference fixtures and pinned invoice validator checks",
   "e2e: runs the installed CLI in a separate process",
+  "worker: runs the provisioned restricted Linux container profile",
 ]
