@@ -1,7 +1,7 @@
 """Active security and business gates for review, evidence, and export."""
 
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
@@ -56,11 +56,13 @@ def approval_guard(
     gate: AdmissionGate,
     record: ReviewRecord,
     mapping: BookingMapping,
-    master: SupplierMaster | None,
+    master: SupplierMaster | Callable[[], SupplierMaster | None] | None,
     on_date: date,
 ) -> Iterator[ApprovalPermit]:
     with _secure_document(gate, record) as (receipt, result):
-        bank, bank_findings = bank_check(record.invoice, master, on_date)
+        bank, bank_findings = bank_check(
+            record.invoice, master() if callable(master) else master, on_date
+        )
         if bank.status not in {"verified", "not_required"}:
             raise GuardDenied(
                 bank_findings[0].code if bank_findings else "BANK_REVIEW_REQUIRED"
@@ -99,7 +101,7 @@ def export_guard(
     gate: AdmissionGate,
     record: ReviewRecord,
     mapping: BookingMapping,
-    master: SupplierMaster | None,
+    master: SupplierMaster | Callable[[], SupplierMaster | None] | None,
     on_date: date,
 ) -> Iterator[ApprovalPermit]:
     if record.status != ReviewStatus.APPROVED or not record.approval_context:

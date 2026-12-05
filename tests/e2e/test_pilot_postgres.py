@@ -150,3 +150,26 @@ def test_audit_failure_rolls_back_the_business_write(
         ).status
         == ReviewStatus.APPROVED
     )
+
+
+def test_admission_reprocessing_preserves_history_and_reopens_a_new_revision(
+    dsn: str,
+) -> None:
+    repository = ReviewRepository(dsn)
+    document = draft()
+    repository.open(document)
+    repository.decide(
+        document.receipt_id, 1, "ap-1", "approve-first", ReviewStatus.APPROVED, "2" * 64
+    )
+    screened_again = document.model_copy(update={"security_generation": 2})
+    reopened = repository.open(screened_again)
+    assert reopened.revision == 2 and reopened.status == ReviewStatus.PENDING
+    assert (
+        reopened.approval_context is None
+        and repository.open(screened_again) == reopened
+    )
+    assert [event.action for event in repository.events(document.receipt_id)] == [
+        "open",
+        "approve",
+        "open",
+    ]

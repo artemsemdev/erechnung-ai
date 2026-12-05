@@ -47,3 +47,26 @@ The authorization guard protects the current admission generation while checking
 `erechnung-ai extract-visual RECEIPT` accepts a private Unix socket, an approved local model name and its full digest. It sends at most three screened raster pages in one request. The runtime has no tools or previous conversation. The gateway rejects bad schema, ungrounded evidence, or an unexpected receipt and preserves reliable digital text when a model disagrees. A fresh admission check discards output if the receipt changed during inference.
 
 Run the model and `scripts/m2_inference_relay.py` inside the same isolated, no-egress network namespace. The relay passes only extraction and model-list requests to loopback. Provision models before disconnecting egress. Keep all customer traces local. The performance experiment and model choice are tracked separately in [#12](https://github.com/artemsemdev/erechnung-ai/issues/12).
+
+## Local review interface
+
+Use a private PostgreSQL database for review and set its connection in `ERECHNUNG_REVIEW_DSN`. Provision two local accounts with independent passwords, then start the application on loopback.
+
+```sh
+uv sync --locked --extra review
+uv run --locked --extra review erechnung-ai create-review-accounts \
+  --output .local/pilot/accounts.json --reviewer ap --operator security
+uv run --locked --extra review erechnung-ai serve-review \
+  --accounts .local/pilot/accounts.json \
+  --booking-mapping samples/m2/booking-skr03.json
+```
+
+Open [the local review queue](http://127.0.0.1:8765). After admission and screening, an AP reviewer can open the draft, compare the proposed figures with the raster preview, correct fields with a reason, and approve or reject the current revision. Use Tab and Enter to move between evidence and actions. A visible hold explains when the security operator must reprocess the receipt or the AP team must independently verify a supplier's bank details. Supply site-approved master data with `--supplier-master` for credit transfers. The route reads the current master data on each authorization. The standalone server uses loopback HTTP for the local demonstration. Site access and TLS belong to the deployment profile.
+
+## Approval-bound DATEV handoff
+
+Add `--datev-profile samples/m2/datev-profile.synthetic.json` to the review command to enable the download in the synthetic demonstration. A reviewer can download a batch from an approved receipt. Each batch contains one domestic EUR payable with one supported VAT rate, a calendar fiscal year and the invoice's monthly posting period. Confirm the configured consultant, client, account width and supplier booking rules with the accounting team before site use.
+
+The pinned contract is EXTF 700, type 21, Buchungsstapel v13. The [synthetic golden file](../samples/m2/EXTF_Buchungsstapel.synthetic.csv) has three CRLF lines in Windows-1252: the 31-field batch header, 125 column names, and a 125-field booking. Decimal amounts use a comma and text fields use double quotes with embedded quotes doubled. The golden case records €119.00 to the synthetic debit account 9901 and contra account 9911, with BU 0091 and cost center OFFICE. [DATEV format header](https://developer.datev.de/de/file-format/details/datev-format/format-description/header) · [DATEV booking batch](https://developer.datev.de/de/file-formats/details/datev-format/format-description/booking-batch)
+
+The first successful download reserves the invoice and its verified supplier identity in PostgreSQL, stores the exact file bytes with their hash, and writes an export audit event in the same transaction. Each retry rechecks the approved revision, security status, current supplier master and mapping. A retry of the same authorization returns the original bytes. A new review of an already exported invoice needs operator reconciliation outside the pilot. The receipt ID in Beleginfo resolves to the retained original and SHA-256 in the local store. Actual import and importer-specific Beleglink support are tracked in [#26](https://github.com/artemsemdev/erechnung-ai/issues/26). The download records file issuance. The receiving team reconciles the actual DATEV import.

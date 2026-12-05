@@ -5,3 +5,6 @@ samples/kosit/01.01a-INVOICE_uncefact.xml whitespace=-blank-at-eol
 
 # Preserve Archify's exported SVG and collapse its generated CSS in reviews.
 docs/architecture/pilot.svg linguist-generated=true whitespace=-blank-at-eol
+
+# Preserve the EXTF contract's Windows-1252 encoding and CRLF bytes.
+samples/m2/EXTF_Buchungsstapel.synthetic.csv -text whitespace=cr-at-eol

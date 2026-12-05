@@ -79,7 +79,7 @@ class ReviewRecord(ReviewDraft):
 
 
 class ReviewEvent(Contract):
-    action: Literal["open", "edit", "approve", "reject"]
+    action: Literal["open", "edit", "approve", "reject", "export"]
     actor: str
     revision: int
     reason: str | None
@@ -118,13 +118,29 @@ class ReviewRepository:
                 (initial.receipt_id, Jsonb(initial.model_dump(mode="json"))),
             ).fetchone()
             if inserted is None:
-                saved = self._get(db, initial.receipt_id)
+                saved = self._get(db, initial.receipt_id, lock=True)
                 if (
                     saved.sha256 != initial.sha256
-                    or saved.security_generation != initial.security_generation
+                    or saved.security_generation > initial.security_generation
                 ):
                     raise ReviewConflict("SOURCE_REVISION_CHANGED")
-                return saved
+                if saved.security_generation == initial.security_generation:
+                    return saved
+                restarted = initial.model_copy(update={"revision": saved.revision + 1})
+                db.execute(
+                    "UPDATE invoice_review SET record = %s WHERE receipt_id = %s",
+                    (Jsonb(restarted.model_dump(mode="json")), initial.receipt_id),
+                )
+                self._event(
+                    db,
+                    restarted,
+                    f"__reopen__{initial.security_generation}",
+                    _fingerprint(draft.model_dump(mode="json")),
+                    "open",
+                    "system",
+                    "SECURITY_REPROCESS",
+                )
+                return restarted
             self._event(
                 db,
                 initial,
@@ -153,6 +169,23 @@ class ReviewRepository:
     def get(self, receipt_id: str) -> ReviewRecord:
         with self.transaction() as db:
             return self._get(db, receipt_id)
+
+    def locked_record(
+        self, db: psycopg.Connection[DictRow], receipt_id: str
+    ) -> ReviewRecord:
+        return self._get(db, receipt_id, lock=True)
+
+    def log_export(
+        self,
+        db: psycopg.Connection[DictRow],
+        record: ReviewRecord,
+        actor: str,
+        digest: str,
+        mapping_revision: str,
+    ) -> None:
+        self._event(
+            db, record, "__datev_export__", digest, "export", actor, mapping_revision
+        )
 
     def events(self, receipt_id: str) -> tuple[ReviewEvent, ...]:
         with self.transaction() as db:
