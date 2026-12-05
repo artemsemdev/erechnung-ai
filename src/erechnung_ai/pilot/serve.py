@@ -12,6 +12,7 @@ from ..bank import SupplierMaster
 from ..models import Contract
 from .admission import AdmissionGate, AdmissionPolicy
 from .booking import BookingMapping
+from .datev import DatevProfile
 from .inference import UnixOllama
 from .review import ReviewRepository, ReviewWorkflow
 from .review_ui import ReviewConfig, ReviewUser, create_app
@@ -52,6 +53,7 @@ def serve(
     version: str,
     port: int,
     runtime: UnixOllama | None,
+    datev_path: Path | None = None,
 ) -> None:
     dsn = os.environ.get("ERECHNUNG_REVIEW_DSN")
     if not dsn:
@@ -62,6 +64,11 @@ def serve(
         raise ValueError("Use a valid port and a private accounts file.")
     accounts = Accounts.model_validate_json(accounts_path.read_bytes())
     mapping = BookingMapping.model_validate_json(booking.read_bytes())
+    datev = (
+        DatevProfile.model_validate_json(datev_path.read_bytes())
+        if datev_path
+        else None
+    )
 
     def supplier_master() -> SupplierMaster | None:
         if master_path is None:
@@ -85,6 +92,7 @@ def serve(
             mapping,
             supplier_master,
             runtime,
+            datev,
         ),
     )
     uvicorn.run(app, host="127.0.0.1", port=port, proxy_headers=False, access_log=False)

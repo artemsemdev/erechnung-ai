@@ -146,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     review.add_argument("--inference-socket", type=Path)
     review.add_argument("--model")
     review.add_argument("--model-digest")
+    review.add_argument("--datev-profile", type=Path)
     args = parser.parse_args(argv)
 
     if args.action in {"create-review-accounts", "serve-review"}:
@@ -169,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
                     version=args.policy_version,
                     port=args.port,
                     runtime=runtime,
+                    datev_path=args.datev_profile,
                 )
         except (OSError, ValueError):
             return _report_error(

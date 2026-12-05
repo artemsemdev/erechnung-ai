@@ -12,6 +12,7 @@ from PIL import Image
 from erechnung_ai.models import DocumentFormat
 from erechnung_ai.pilot.admission import AdmissionGate, SecurityStatus
 from erechnung_ai.pilot.booking import BookingMapping
+from erechnung_ai.pilot.datev import DatevProfile
 from erechnung_ai.pilot.review import ReviewRepository, ReviewStatus, ReviewWorkflow
 from erechnung_ai.pilot.review_ui import ReviewConfig, ReviewUser, create_app
 from erechnung_ai.pilot.worker import VisualPage, WorkerReport
@@ -32,8 +33,8 @@ def csrf(html: str, action: str) -> str:
     return found[1]
 
 
-def admitted_scan(gate: AdmissionGate, spool: Path) -> str:
-    (spool / "invoice.pdf").write_bytes(b"%PDF-1.7 synthetic")
+def admitted_scan(gate: AdmissionGate, spool: Path, marker: bytes = b"") -> str:
+    (spool / "invoice.pdf").write_bytes(b"%PDF-1.7 synthetic" + marker)
     receipt = gate.submit(spool, "invoice.pdf")
     claim = gate.claim(receipt.id)
     assert claim is not None and receipt.sha256 is not None
@@ -80,6 +81,7 @@ def test_german_review_entry_point_applies_role_revision_and_safe_preview(
         request_key=token_bytes(32),
         mapping=mapping,
         supplier_master=lambda: None,
+        datev=DatevProfile(consultant=12345, client=123, account_width=4),
     )
     case = admitted_scan(gate, tmp_path)
     client = TestClient(
@@ -117,7 +119,7 @@ def test_german_review_entry_point_applies_role_revision_and_safe_preview(
     fields = {
         "revision": "1",
         "csrf": csrf(detail.text, save),
-        "invoice_id": "SYN-900",
+        "invoice_id": f"SYN-{case[:12]}",
         "issue_date": "2026-03-10",
         "seller_name": "Musterwerk Bürobedarf",
         "seller_vat": "DE000000001",
@@ -159,3 +161,14 @@ def test_german_review_entry_point_applies_role_revision_and_safe_preview(
         "edit",
         "approve",
     ]
+    export = f"/belege/{case}/datev"
+    approved = client.get(f"/belege/{case}", auth=AP)
+    assert "DATEV-Stapel herunterladen" in approved.text
+    fields = {"revision": "2", "csrf": csrf(approved.text, export)}
+    assert client.post(export, auth=SECURITY, data=fields).status_code == 403
+    attachment = client.post(export, auth=AP, data=fields)
+    assert attachment.status_code == 200 and attachment.content.startswith(
+        b'"EXTF";700;21;'
+    )
+    assert attachment.headers["content-disposition"].startswith("attachment;")
+    assert client.post(export, auth=AP, data=fields).content == attachment.content
