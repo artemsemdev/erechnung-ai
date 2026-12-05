@@ -83,6 +83,18 @@ class VisualPage(Contract):
     regions: tuple[TextRegion, ...] = Field(default=(), max_length=500)
 
 
+def screened_png(page: VisualPage) -> bytes:
+    payload = base64.b64decode(page.raster_base64, validate=True)
+    if (
+        len(payload) < 33
+        or not payload.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+        or struct.unpack_from(">II", payload, 16) != (page.width, page.height)
+        or not payload.endswith(b"\x00\x00\x00\x00IEND\xaeB`\x82")
+    ):
+        raise ValueError("Invalid screened PNG.")
+    return payload
+
+
 class WorkerReport(Contract):
     schema_version: Literal[1] = 1
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")

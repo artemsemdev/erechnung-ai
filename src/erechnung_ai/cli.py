@@ -23,6 +23,7 @@ from .pilot.admission import (
     StaleWork,
 )
 from .pilot.extraction import ExtractionStatus, extract_text
+from .pilot.inference import UnixOllama, model_for_receipt
 from .pilot.worker import DockerProcess, WorkerReport, process_receipt
 from .store import IntakeStore
 from .validators import JavaValidator
@@ -116,9 +117,20 @@ def main(argv: list[str] | None = None) -> int:
         "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
     )
     extract.add_argument("--policy-version", default="m2-v1")
+    visual = actions.add_parser(
+        "extract-visual", help="Propose fields through the private visual model."
+    )
+    visual.add_argument("receipt")
+    visual.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    visual.add_argument("--policy-version", default="m2-v1")
+    visual.add_argument("--inference-socket", type=Path, required=True)
+    visual.add_argument("--model", required=True)
+    visual.add_argument("--model-digest", required=True)
     args = parser.parse_args(argv)
 
-    if args.action in {"admit", "process", "extract-text"}:
+    if args.action in {"admit", "process", "extract-text", "extract-visual"}:
         try:
             gate = AdmissionGate(
                 args.store, AdmissionPolicy(version=args.policy_version)
@@ -127,14 +139,27 @@ def main(argv: list[str] | None = None) -> int:
                 receipt = gate.submit(
                     args.spool, args.filename, claimed=args.claimed_type
                 )
-            elif args.action == "extract-text":
-                output = gate.output(args.receipt)
-                if output is None:
+            elif args.action in {"extract-text", "extract-visual"}:
+                if args.action == "extract-visual":
+                    draft = model_for_receipt(
+                        gate,
+                        args.receipt,
+                        UnixOllama(
+                            args.inference_socket, args.model, args.model_digest
+                        ),
+                    )
+                else:
+                    output = gate.output(args.receipt)
+                    draft = (
+                        extract_text(WorkerReport.model_validate_json(output))
+                        if output
+                        else None
+                    )
+                if draft is None:
                     return _report_error(
                         "EXTRACTION_NOT_AVAILABLE",
                         "A current screened visual result is required.",
                     )
-                draft = extract_text(WorkerReport.model_validate_json(output))
                 print(draft.model_dump_json())
                 return 0 if draft.status == ExtractionStatus.READY_FOR_REVIEW else 2
             else:

@@ -1,8 +1,6 @@
 """Active security and business gates for review, evidence, and export."""
 
-import base64
 import json
-import struct
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -18,7 +16,7 @@ from ..policy import check_invoice
 from .admission import AdmissionGate, Receipt
 from .booking import BookingMapping, BookingProposal, propose_booking
 from .review import ReviewRecord, ReviewStatus
-from .worker import WorkerReport
+from .worker import WorkerReport, screened_png
 
 
 class GuardDenied(RuntimeError):
@@ -121,14 +119,6 @@ def safe_preview(gate: AdmissionGate, record: ReviewRecord, page: int) -> bytes:
         if item is None:
             raise GuardDenied("PREVIEW_UNAVAILABLE")
         try:
-            decoded = base64.b64decode(item.raster_base64, validate=True)
+            return screened_png(item)
         except ValueError as error:
             raise GuardDenied("PREVIEW_INVALID") from error
-        if (
-            len(decoded) < 33
-            or not decoded.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
-            or struct.unpack_from(">II", decoded, 16) != (item.width, item.height)
-            or not decoded.endswith(b"\x00\x00\x00\x00IEND\xaeB`\x82")
-        ):
-            raise GuardDenied("PREVIEW_INVALID")
-        return decoded

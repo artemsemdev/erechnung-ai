@@ -41,3 +41,9 @@ Review records and append-only application events are the authoritative state. T
 ## Approval and evidence boundary
 
 The authorization guard protects the current admission generation while checking invoice policy, active supplier bank data and the booking mapping. Approval binds the exact review revision, policy generation, scanner snapshot, bank evidence and proposal digest. Export recomputes that context. A current hold, invalid bank verification or stale revision stops the operation. Ordinary review receives a bounded PNG from the current worker result. Quarantined originals remain under the admission operator's control.
+
+## Extraction-only inference
+
+`erechnung-ai extract-visual RECEIPT` accepts a private Unix socket, an approved local model name and its full digest. It sends at most three screened raster pages in one request. The runtime has no tools or previous conversation. The gateway rejects bad schema, ungrounded evidence, or an unexpected receipt and preserves reliable digital text when a model disagrees. A fresh admission check discards output if the receipt changed during inference.
+
+Run the model and `scripts/m2_inference_relay.py` inside the same isolated, no-egress network namespace. The relay passes only extraction and model-list requests to loopback. Provision models before disconnecting egress. Keep all customer traces local. The performance experiment and model choice are tracked separately in [#12](https://github.com/artemsemdev/erechnung-ai/issues/12).
