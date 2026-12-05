@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "revision": "synthetic-kosit-01.01",
+  "effective_from": "2020-01-01",
+  "valid_through": "2099-12-31",
+  "suppliers": {
+    "vat:DE123456789": {
+      "accounts": ["DE79000000001234567890"]
+    }
+  }
+}
