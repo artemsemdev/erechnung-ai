@@ -4,22 +4,7 @@
 
 ## Context and trust boundaries
 
-```mermaid
-flowchart LR
-    Vendor["Supplier documents"] --> AP["AP reviewer"]
-    AP --> API
-    ERP["ERP CSV"] --> API
-    IT["IT operator"] --> Runtime
-    subgraph Local["Company-managed host"]
-      API["FastAPI and review UI"] --> Runtime["LangGraph orchestration"]
-      Runtime --> PG["PostgreSQL: domain state and checkpoints"]
-      Runtime --> Files["Local storage: originals and draft outputs"]
-      Runtime --> Validators["KoSIT and Mustang adapters"]
-      Runtime --> Model["Local Qwen inference endpoint"]
-    end
-    API --> Accounting["Tax adviser / DATEV file import"]
-    API --> Outbound["Validated ZUGFeRD file"]
-```
+![Pilot target architecture showing the offline-capable host boundary, the inbound approval gate and the outbound validation gate.](pilot.svg)
 
 One application owns the domain contracts and status transitions. Validators and the inference runtime have bounded interfaces. They work from bytes or local references, and their outputs are interpreted by policy code. The database and review interface provide the audit context.
 
@@ -42,3 +27,19 @@ One application owns the domain contracts and status transitions. Validators and
 | Maintainability | Version schemas, tool artifacts and rules. Keep release evidence reproducible from fixtures and a lockfile once application dependencies are introduced. |
 
 [Architecture decisions](../decisions/README.md) · [Evaluation](../evaluation.md)
+
+## Update the diagram
+
+Edit the [Archify source](pilot.architecture.json). From the repository root, render and validate it with Node.js 18+, Chrome or Chromium, and the pinned [Archify v3.3.4 release](https://github.com/tt-a1i/archify/releases/tag/v3.3.4). The example uses GitHub CLI and `unzip` to fetch and unpack the renderer.
+
+```sh
+archify_tmp="$(mktemp -d)"
+gh release download v3.3.4 --repo tt-a1i/archify --pattern archify.zip --dir "$archify_tmp"
+unzip -q "$archify_tmp/archify.zip" -d "$archify_tmp"
+ARCHIFY_UPDATE_CHECK_DISABLED=1 node "$archify_tmp/archify/bin/archify.mjs" finalize architecture \
+  docs/architecture/pilot.architecture.json "$archify_tmp/pilot.html" --quality showcase
+node "$archify_tmp/archify/bin/export-svg.mjs" "$archify_tmp/pilot.html" "$archify_tmp/pilot.svg" light
+cp "$archify_tmp/pilot.svg" docs/architecture/pilot.svg
+```
+
+Open `pilot.html` from the temporary directory to inspect components and trace connections interactively. Commit the JSON and SVG together after reviewing the rendered diagram at README width.

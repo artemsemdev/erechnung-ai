@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "erechnung-ai · Pilot target architecture",
+    "locale": "en",
+    "output": ".local/architecture/pilot.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "supplier-files",
+      "type": "external",
+      "label": "Supplier files",
+      "sublabel": "XML, PDFs and scans",
+      "pos": [28, 196],
+      "size": [139, 62]
+    },
+    {
+      "id": "intake",
+      "type": "backend",
+      "label": "Intake & routing",
+      "sublabel": "FastAPI · LangGraph",
+      "pos": [226, 196],
+      "size": [151, 62],
+      "explanation": "Hash the original bytes, assign an ingestion receipt and route by document content. Retry with the existing receipt on an exact duplicate."
+    },
+    {
+      "id": "structured",
+      "type": "backend",
+      "label": "Structured input",
+      "sublabel": "XML parse · KoSIT / Mustang",
+      "pos": [475, 111],
+      "size": [188, 62],
+      "explanation": "Parse XRechnung UBL/CII and the authoritative XML embedded in ZUGFeRD. Select the corresponding validator. Keep this path deterministic, including when a structured invoice fails validation."
+    },
+    {
+      "id": "visual",
+      "type": "backend",
+      "label": "Visual input",
+      "sublabel": "Text first · Qwen fallback",
+      "pos": [475, 267],
+      "size": [188, 62],
+      "explanation": "Read the text layer first and invoke local Qwen only when evidence is insufficient. Retain the source page, candidate fields and reasons for abstaining."
+    },
+    {
+      "id": "review",
+      "type": "frontend",
+      "label": "AP review & export",
+      "sublabel": "Check · correct · approve",
+      "pos": [761, 196],
+      "size": [164, 62],
+      "explanation": "Apply business checks, show evidence to the reviewer and bind approval to the invoice revision. A stale or missing approval blocks the DATEV booking batch."
+    },
+    {
+      "id": "local-state",
+      "type": "database",
+      "label": "Local storage",
+      "sublabel": "PostgreSQL · original files",
+      "pos": [750, 347],
+      "size": [186, 62],
+      "explanation": "Store the source files and hashes locally. PostgreSQL holds checkpoints to resume review and an audit record of domain decisions."
+    },
+    {
+      "id": "accounting",
+      "type": "external",
+      "label": "DATEV handoff",
+      "sublabel": "EXTF Buchungsstapel",
+      "pos": [1036, 196],
+      "size": [144, 62]
+    },
+    {
+      "id": "erp",
+      "type": "external",
+      "label": "ERP export",
+      "sublabel": "Versioned CSV",
+      "pos": [28, 459],
+      "size": [139, 62]
+    },
+    {
+      "id": "outbound",
+      "type": "backend",
+      "label": "Outbound issuance",
+      "sublabel": "Generate · validate · compare",
+      "pos": [470, 459],
+      "size": [198, 62],
+      "explanation": "Map ERP rows, generate PDF/A-3 with embedded CII, then validate the container and profile. Compare the embedded critical values to the canonical invoice before releasing the file."
+    },
+    {
+      "id": "hybrid-file",
+      "type": "external",
+      "label": "ZUGFeRD invoice",
+      "sublabel": "PDF/A-3 · EN16931",
+      "pos": [1036, 459],
+      "size": [144, 62]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Company-managed host · offline-capable",
+      "wraps": ["intake", "structured", "visual", "review", "local-state", "outbound"]
+    }
+  ],
+  "connections": [
+    { "id": "supplier-intake", "from": "supplier-files", "to": "intake", "variant": "emphasis" },
+    { "id": "structured-route", "from": "intake", "to": "structured", "label": "XML / hybrid" },
+    { "id": "visual-route", "from": "intake", "to": "visual", "label": "PDF / scan" },
+    { "id": "structured-review", "from": "structured", "to": "review", "label": "Rule results" },
+    { "id": "visual-review", "from": "visual", "to": "review", "label": "Field evidence" },
+    { "id": "review-state", "from": "review", "to": "local-state", "label": "Review state" },
+    { "id": "approved-export", "from": "review", "to": "accounting", "label": "After approval", "variant": "emphasis" },
+    { "id": "erp-mapping", "from": "erp", "to": "outbound", "variant": "emphasis" },
+    { "id": "validated-output", "from": "outbound", "to": "hybrid-file", "label": "If checks pass", "variant": "emphasis" }
+  ]
+}
