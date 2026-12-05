@@ -63,7 +63,7 @@ uv run --locked --extra review erechnung-ai serve-review \
 
 Open [the local review queue](http://127.0.0.1:8765). After admission and screening, an AP reviewer can open the draft, compare the proposed figures with the raster preview, correct fields with a reason, and approve or reject the current revision. Use Tab and Enter to move between evidence and actions. A visible hold explains when the security operator must reprocess the receipt or the AP team must independently verify a supplier's bank details. Supply site-approved master data with `--supplier-master` for credit transfers. The route reads the current master data on each authorization. The standalone server uses loopback HTTP for the local demonstration. Site access and TLS belong to the deployment profile.
 
-To load the published synthetic scan into the queue after building the fixture worker, run the snippet below from the repository root in the same shell as the worker build. It checks the bundled file against the frozen manifest before using the test scanner image. Review the rendered PDF, record the values from the page, and confirm the synthetic cash payment method (`10`) for this exercise. Real operations require the actual payment terms and verified supplier data.
+To load the published synthetic scan into the queue after building the fixture worker, run the snippet below from the repository root in the same shell as the worker build. It checks the bundled file against the frozen manifest before using the test scanner image.
 
 ```sh
 ERECHNUNG_WORKER_IMAGE="$(cat "$scanner_dir/worker.id")" uv run --locked python - <<'PY'
@@ -87,6 +87,17 @@ if gate.output(receipt.id) is None:
     assert result and result.status == SecurityStatus.ADMITTED, result
 print(receipt.id)
 PY
+```
+
+In the demonstration, confirm the totals and IBAN from the page, select SEPA transfer (`58`) and use the exercise supplier identity `DE000000001` from the synthetic booking rule. Use a placeholder buyer such as `Demo GmbH`. To demonstrate bank verification, save the following independent exercise master to `.local/pilot/supplier-master.synthetic.json` and start the review server with `--supplier-master .local/pilot/supplier-master.synthetic.json`.
+
+```json
+{
+  "revision": "synthetic-m2-office",
+  "effective_from": "2020-01-01",
+  "valid_through": "2099-12-31",
+  "suppliers": {"vat:DE000000001": {"accounts": ["DE79000000001234567890"]}}
+}
 ```
 
 ## Approval-bound DATEV handoff

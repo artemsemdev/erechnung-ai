@@ -1,6 +1,6 @@
 # M2 reviewable AP pilot delivery history
 
-Each implementation issue has a topic branch and a pull request. The M2 integration branch keeps one squash commit per issue. The milestone merge connects that sequence to `main`. [M2 issues](https://github.com/artemsemdev/erechnung-ai/milestone/3) · [Integration history](https://github.com/artemsemdev/erechnung-ai/commits/feat/m2-reviewable-ap-pilot)
+Each implementation issue has a topic branch and a pull request. The M2 integration branch keeps one squash commit per issue. The milestone merge connects that sequence to `main`. [M2 issues](https://github.com/artemsemdev/erechnung-ai/milestone/3) · [Archived integration branch](https://github.com/artemsemdev/erechnung-ai/commits/history/m2-reviewable-ap-pilot)
 
 | Order | Issue | Topic branch | Pull request |
 | --- | --- | --- | --- |
