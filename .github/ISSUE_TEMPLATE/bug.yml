@@ -1,0 +1,17 @@
+name: Bug report
+description: Describe an observed issue using a public reference or synthetic example.
+labels: [bug]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed and expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Include version, environment, commands and an approved public fixture reference.
+    validations:
+      required: true

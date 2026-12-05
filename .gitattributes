@@ -1,0 +1,4 @@
+# Preserve upstream bytes on every platform for the fixture hashes.
+samples/kosit/** -text
+# The upstream CII example includes two trailing spaces sequences.
+samples/kosit/01.01a-INVOICE_uncefact.xml whitespace=-blank-at-eol
