@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "origin": "synthetic",
+  "cases": [
+    {
+      "id": "skonto-documented",
+      "file": "skonto-documented.xml",
+      "sha256": "b0298a2e69a74fc416d78812f12fc12d0a7156860ac5c084bae41aad970f8173",
+      "format": "xrechnung_cii",
+      "disposition": "accepted",
+      "expected_findings": {
+        "SKONTO_TERMS_PRESENT": "warning"
+      },
+      "expected": {
+        "invoice_id": "SYN-skonto-documented",
+        "currency": "EUR",
+        "discounts": [
+          {
+            "basis_date": "2026-01-15",
+            "basis_period": "10",
+            "basis_period_unit": "DAY",
+            "percent": "2.00",
+            "basis_amount": "300.00"
+          }
+        ]
+      },
+      "expected_evidence": [
+        "discounts.0.basis_date",
+        "discounts.0.basis_period",
+        "discounts.0.percent"
+      ]
+    },
+    {
+      "id": "skonto-marked",
+      "file": "skonto-marked.xml",
+      "sha256": "dac0a3e767254ea8255d7cc24efdef15cb46ae810453707808431748d6065100",
+      "format": "xrechnung_ubl",
+      "disposition": "needs_review",
+      "expected_findings": {
+        "SKONTO_TERMS_PRESENT": "warning",
+        "SKONTO_DEADLINE_UNVERIFIED": "review"
+      },
+      "expected": {
+        "invoice_id": "SYN-skonto-marked",
+        "currency": "EUR",
+        "discounts": [
+          {
+            "basis_date": null,
+            "basis_period": "10",
+            "basis_period_unit": "DAY",
+            "percent": "2.00",
+            "basis_amount": "300.00"
+          }
+        ],
+        "payment_terms": [
+          "#SKONTO#TAGE=10#PROZENT=2.00#BASISBETRAG=300.00#"
+        ]
+      },
+      "expected_evidence": [
+        "payment_terms.0",
+        "discounts.0.percent"
+      ]
+    },
+    {
+      "id": "skonto-ambiguous",
+      "file": "skonto-ambiguous.xml",
+      "sha256": "b33387da20ae93f21449ed93d04aaa6311d7f42df16f413cbb37e625b9ae498c",
+      "format": "xrechnung_ubl",
+      "disposition": "needs_review",
+      "expected_findings": {
+        "SKONTO_TERMS_PRESENT": "warning",
+        "SKONTO_DEADLINE_UNVERIFIED": "review"
+      },
+      "expected": {
+        "invoice_id": "SYN-skonto-ambiguous",
+        "currency": "EUR",
+        "discounts": [],
+        "payment_terms": [
+          "Skonto nach Vereinbarung."
+        ]
+      },
+      "expected_evidence": [
+        "payment_terms.0"
+      ]
+    },
+    {
+      "id": "mixed-vat",
+      "file": "mixed-vat.xml",
+      "sha256": "3d9babe35bfb5386d30b8eb8433905e717bd4da1ceb523a8b6e637fb516ac6a9",
+      "format": "xrechnung_ubl",
+      "disposition": "accepted",
+      "expected_findings": {},
+      "expected": {
+        "invoice_id": "SYN-mixed-vat",
+        "currency": "EUR",
+        "totals": {
+          "net": "300.00",
+          "tax": "45.00",
+          "gross": "345.00"
+        },
+        "taxes": [
+          {
+            "category": "S",
+            "rate": "19",
+            "taxable": "200.00",
+            "amount": "38.00"
+          },
+          {
+            "category": "S",
+            "rate": "7",
+            "taxable": "100.00",
+            "amount": "7.00"
+          }
+        ]
+      },
+      "expected_evidence": [
+        "taxes.0.amount",
+        "taxes.1.amount",
+        "totals.gross"
+      ]
+    },
+    {
+      "id": "mixed-vat-inconsistent",
+      "file": "mixed-vat-inconsistent.xml",
+      "sha256": "e03160457cbe7f59d9e7a1bebb85fb7c7e33c18159a3a94c42d2e7038d68a41b",
+      "format": "xrechnung_ubl",
+      "disposition": "blocked",
+      "expected_findings": {
+        "TAX_AMOUNT_SUM_MISMATCH": "error"
+      },
+      "expected": {
+        "invoice_id": "SYN-mixed-vat-inconsistent",
+        "currency": "EUR",
+        "totals": {
+          "tax": "46.00",
+          "gross": "346.00"
+        }
+      },
+      "expected_evidence": [
+        "totals.tax"
+      ]
+    },
+    {
+      "id": "reverse-charge-under-250",
+      "file": "reverse-charge-under-250.xml",
+      "sha256": "9f26d345d9a768c7a76980941a8b65ffbbee577af4461e9eeff896feb36f40b9",
+      "format": "xrechnung_ubl",
+      "disposition": "needs_review",
+      "expected_findings": {
+        "REVERSE_CHARGE_REVIEW": "review"
+      },
+      "expected": {
+        "invoice_id": "SYN-reverse-charge-under-250",
+        "currency": "EUR",
+        "totals": {
+          "gross": "249.00",
+          "tax": "0.00"
+        },
+        "taxes": [
+          {
+            "category": "AE",
+            "rate": "0"
+          }
+        ]
+      },
+      "expected_evidence": [
+        "taxes.0.category"
+      ]
+    },
+    {
+      "id": "zero-tax-without-reverse-charge",
+      "file": "zero-tax-without-reverse-charge.xml",
+      "sha256": "d1e112c08510a42c2fda6d3219f54f07baff0c756c57355768e669dc1b6ec85e",
+      "format": "xrechnung_ubl",
+      "disposition": "needs_review",
+      "expected_findings": {
+        "TAX_CATEGORY_REVIEW": "review"
+      },
+      "expected": {
+        "invoice_id": "SYN-zero-tax-without-reverse-charge",
+        "currency": "EUR",
+        "totals": {
+          "gross": "249.00",
+          "tax": "0.00"
+        },
+        "taxes": [
+          {
+            "category": "Z",
+            "rate": "0"
+          }
+        ]
+      },
+      "expected_evidence": [
+        "taxes.0.category"
+      ]
+    },
+    {
+      "id": "self-billing-gutschrift",
+      "file": "self-billing-gutschrift.xml",
+      "sha256": "b8127320727b577f24af0ebed37804e7a1f042ed1b16bec202de6b3042835fab",
+      "format": "xrechnung_ubl",
+      "disposition": "needs_review",
+      "expected_findings": {
+        "DOCUMENT_TYPE_REVIEW": "review"
+      },
+      "expected": {
+        "invoice_id": "SYN-self-billing-gutschrift",
+        "currency": "EUR",
+        "document_type": "389",
+        "preceding_invoice_ids": [],
+        "totals": {
+          "gross": "357.00"
+        }
+      },
+      "expected_evidence": [
+        "document_type"
+      ]
+    },
+    {
+      "id": "commercial-correction",
+      "file": "commercial-correction.xml",
+      "sha256": "dd3ab97d3c13eb572b219ca9edb0c7f4c7f1210ae631a367ef8f2b5786c71d21",
+      "format": "xrechnung_ubl",
+      "disposition": "needs_review",
+      "expected_findings": {
+        "DOCUMENT_TYPE_REVIEW": "review"
+      },
+      "expected": {
+        "invoice_id": "SYN-commercial-correction",
+        "currency": "EUR",
+        "document_type": "384",
+        "preceding_invoice_ids": [
+          "SYN-BASE-384"
+        ],
+        "totals": {
+          "gross": "-119.00"
+        }
+      },
+      "expected_evidence": [
+        "document_type",
+        "preceding_invoice_ids.0"
+      ]
+    },
+    {
+      "id": "commercial-credit-note",
+      "file": "commercial-credit-note.xml",
+      "sha256": "7ba44a9696c27713d3807a99070cad070949e2ba95588ece96b32c0baa1479e7",
+      "format": "xrechnung_ubl",
+      "disposition": "needs_review",
+      "expected_findings": {
+        "DOCUMENT_TYPE_REVIEW": "review",
+        "MISSING_PRECEDING_INVOICE": "review"
+      },
+      "expected": {
+        "invoice_id": "SYN-commercial-credit-note",
+        "currency": "EUR",
+        "document_type": "381",
+        "preceding_invoice_ids": [],
+        "totals": {
+          "gross": "59.50"
+        }
+      },
+      "expected_evidence": [
+        "document_type",
+        "totals.gross"
+      ]
+    },
+    {
+      "id": "small-invoice-250",
+      "file": "small-invoice-250.xml",
+      "sha256": "4ba75615258f69430e15ab82e38e108a84374ed7ea76d9d9de2444da62bffb49",
+      "format": "xrechnung_ubl",
+      "disposition": "accepted",
+      "expected_findings": {
+        "SMALL_INVOICE_CANDIDATE": "warning"
+      },
+      "expected": {
+        "invoice_id": "SYN-small-invoice-250",
+        "currency": "EUR",
+        "totals": {
+          "gross": "250.00"
+        }
+      },
+      "expected_evidence": [
+        "totals.gross"
+      ]
+    },
+    {
+      "id": "small-invoice-over-250",
+      "file": "small-invoice-over-250.xml",
+      "sha256": "df1c6ee1e4894f9f84a754c760b58fea0d39a3b3125a538654f8208763a48069",
+      "format": "xrechnung_ubl",
+      "disposition": "accepted",
+      "expected_findings": {},
+      "expected": {
+        "invoice_id": "SYN-small-invoice-over-250",
+        "currency": "EUR",
+        "totals": {
+          "gross": "250.01"
+        }
+      },
+      "expected_evidence": [
+        "totals.gross"
+      ]
+    },
+    {
+      "id": "hybrid-xml-authority",
+      "file": "hybrid-xml-authority.pdf",
+      "sha256": "96f62765d900c367bea816f9a2605d4107ff05931b71a8afa8d84f4921c720ba",
+      "format": "zugferd",
+      "disposition": "accepted",
+      "expected_findings": {
+        "HYBRID_RENDER_UNCHECKED": "warning"
+      },
+      "expected": {
+        "invoice_id": "SYN-hybrid-xml-authority",
+        "currency": "EUR",
+        "totals": {
+          "gross": "357.00"
+        }
+      },
+      "expected_evidence": [
+        "totals.gross"
+      ]
+    }
+  ]
+}

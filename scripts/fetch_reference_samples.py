@@ -17,7 +17,10 @@ DESTINATION = Path(__file__).resolve().parents[1] / "samples/downloaded/ferd-2.5
 
 
 def main() -> None:
-    if DESTINATION.is_file() and sha256(DESTINATION.read_bytes()).hexdigest() == PDF_SHA256:
+    if (
+        DESTINATION.is_file()
+        and sha256(DESTINATION.read_bytes()).hexdigest() == PDF_SHA256
+    ):
         print(f"Verified {DESTINATION.name}")
         return
 

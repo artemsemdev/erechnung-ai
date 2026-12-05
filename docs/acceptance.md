@@ -2,6 +2,8 @@
 
 These checks define what a reviewer should be able to reproduce at each milestone. Implementation and observed results are tracked in the linked issues. Use the [evaluation plan](evaluation.md) for metric definitions and proposed numerical thresholds.
 
+The [structured intake verification guide](m1-verification.md) records the current M1 reproduction commands and outcomes.
+
 ## Acceptance matrix
 
 | Phase | Scenario | Expected result and evidence |
