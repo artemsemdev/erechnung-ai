@@ -4,6 +4,8 @@
 
 **Pilot scenario.** A small accounts payable team receives supplier invoices across structured and visual formats. A controller needs to see which invoices require action and why. A tax adviser receives a file for DATEV. One IT operator maintains the host. The scenario starts from stated assumptions. Interview notes, measurements and DATEV test-import evidence must carry their source and date. [Discovery brief](discovery/README.md) · [Discovery issue](https://github.com/artemsemdev/erechnung-ai/issues/3)
 
+The structured intake phase includes a hard hold on unverified bank changes. Run a bounded ERP-to-ZUGFeRD proof once the contract and validators are ready. Each booking row must trace back to its original document.
+
 ## What ships
 
 | Stage | What is delivered | How it is accepted |
@@ -12,7 +14,7 @@
 | M1 · Structured intake | Local upload or drop folder, preserved and hashed originals, XRechnung UBL 2.1 and CII intake, ZUGFeRD EN16931 hybrid intake, normalized invoice data and explainable validation status. | A fresh run reads both XML syntaxes and the hybrid fixture without an inference service. Corrupted structured input and failed validators produce an explicit blocked outcome. Repeated intake creates one document record. |
 | M2 · Reviewable AP pilot | Text-layer extraction and local Qwen fallback for scans, field evidence, correction UI, durable approval, rules-based draft booking and DATEV EXTF Buchungsstapel export. A frozen evaluation set and regression report accompany the pilot. | A reviewer corrects and approves a flagged invoice after restarting the service. Missing evidence remains visible. Unapproved or stale revisions cannot export. A synthetic batch matches the pinned file contract and expected rows. |
 | M3 · Outbound and handover | ERP CSV mapping, validated ZUGFeRD PDF/A-3 output, offline single-host bundle, backup/restore runbook, release artifacts and a short public case walkthrough. | The supported outbound corpus passes profile and container validation and business-value round-trip checks. The demo runs after disconnecting egress, and a restore drill recovers original documents and pending review. The report records counts, failures, the portfolio release decision and the current customer pilot status. |
-| M4 · Customer pilot qualification | Reconciled test import in a named DATEV environment after an EXTF fixture is available. | An authorized operator provides a versioned test result with row counts, accounts, tax keys, amounts and any importer warnings reconciled against the fixture. The real customer pilot remains pending while this evidence is outstanding. |
+| M4 · Customer pilot qualification | Reconciled test import in a named DATEV environment and a supervised pilot at one consenting company. | An authorized operator reconciles the EXTF test import and source-document links. The site's sponsor approves the trial, operating boundaries and publication policy. The final pilot decision links observed evidence, German operating instructions and the company's approved procedure documentation. |
 
 ## Business scope
 
@@ -21,9 +23,12 @@
 | Customer | One company per deployment. German domestic B2B supplier invoices. EUR-first, with an explicit document-type and VAT support matrix. Cases outside that matrix get a visible review or unsupported result. |
 | Inbound | XRechnung 3.0.2 UBL/CII and ZUGFeRD EN16931 as the structured baseline. Plain PDF and image-only PDF are extraction inputs. Support for further profiles, credit notes and complex tax cases depends on fixture coverage. |
 | Accounting | Versioned customer configuration for ledger account, counter-account, tax key and cost center, with SKR03/SKR04 examples. Scope ends at file export and import verification. Automated posting, bank payments and DATEV certification are outside the pilot. |
+| Approval controls | Independently verify supplier bank-detail changes. Block approval-ready status and export while a material mismatch or unverifiable supplier is unresolved. Review includes German explanations, source evidence and keyboard access. |
 | Outbound | Versioned ERP CSV contract and one ZUGFeRD EN16931 profile to start. Excel, ERP connectors, Peppol transport and B2G delivery are follow-ups. |
 | Deployment | One documented Linux host using Docker Compose. Structured path is CPU-only. Model size, hardware and latency are recorded when benchmarked. Retention and deletion are documented with operator responsibilities. The product does not claim GoBD or tax compliance. |
 | Data | Public fixtures and generated synthetic documents support CI and the demo. Access, retention, encryption and external processing for any future customer data need a pilot agreement. |
+
+Use the [accounting case matrix](domain-case-matrix.md) to agree supported and explicitly reviewed cases, including Skonto, mixed VAT, reverse charge and credit documents. [Failure analysis](failure-analysis.md) records where the workflow needs correction and how much review work it creates.
 
 ## What the walkthrough must show
 

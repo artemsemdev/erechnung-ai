@@ -13,4 +13,6 @@ The thresholds below are **initial targets** for discovery to confirm. Sample an
 
 Version source documents, labels, generation seed, splits, validation rules and the evaluator. Split by template and supplier family before tuning. Report fixture counts, edge-case mix, model and prompt revisions, hardware and p95 latency per page. Deterministic cases and saved predictions run in PR CI. Separately record live model runs for model, prompt and threshold changes.
 
+Use the [German accounting case matrix](domain-case-matrix.md) for target coverage and publish [failure analysis](failure-analysis.md) with denominators, primary review reasons and priorities for remediation. Record the model selection ADR after measuring quality, latency and resource use on the same held-out cases.
+
 A portfolio rehearsal can use synthetic inputs and a scripted reviewer. The report includes the EXTF file-contract checks and reports actual DATEV test import as verified, failed or pending. A verified importer claim requires the named environment and reconciliation evidence. [Acceptance plan](acceptance.md)

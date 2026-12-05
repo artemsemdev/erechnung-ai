@@ -23,12 +23,15 @@ Germany's domestic B2B e-invoicing transition began in 2025. Reception and issua
 
 **Project stage.** Delivery scope, architecture decisions, contributor checks and reference fixtures are available. Application features and pilot measurements are scheduled on the roadmap.
 
+The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD proof and original-document traceability for accounting. [De-identified discovery notes](docs/discovery/field-findings.md) · [Decision brief for German executives](docs/pilot/entscheidungsvorlage.de.md)
+
 ## Design
 
 [![Pilot target architecture. Supplier files take the structured or visual route before approval and DATEV export. ERP data goes through generation and validation before ZUGFeRD release. Both paths run on a company-managed host.](docs/architecture/pilot.svg)](docs/architecture/README.md)
 
 - **Deterministic processing comes first.** Structured invoices bypass inference. A local Qwen vision-language model proposes fields for difficult PDFs and scans. It returns typed values and source evidence, with support for abstention.
 - **Approval is bound to an invoice revision.** LangGraph and PostgreSQL are planned for resumable review. A booking batch requires explicit approval and records the reviewed revision and customer mapping.
+- **Supplier bank changes require independent verification.** The planned approval and export checks hold an invoice whose IBAN conflicts with verified supplier master data. [Bank-detail decision](docs/decisions/0004-supplier-bank-details.md)
 - **Validation is format-specific.** KoSIT covers the supported XRechnung rule set. Mustang checks the ZUGFeRD profile and PDF/A container. An invalid or unavailable validation step blocks release.
 - **The deployment target is one offline-capable host.** Customer documents and audit records stay on the host. Hosted LangSmith is an optional development integration for approved reference and synthetic data.
 
