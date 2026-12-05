@@ -1,0 +1,75 @@
+name: M2 isolated model controls
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [feat/m2-reviewable-ap-pilot, feat/16-approval-bound-datev-export]
+    paths:
+      - .github/workflows/m2-security-live.yml
+      - scripts/verify_m2_security_model.py
+      - samples/m2/security/**
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    name: Isolated Qwen 2B security controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.13"
+          enable-cache: false
+      - name: Build the restricted worker for public fixtures
+        run: |
+          scanner_dir=$(mktemp -d "$RUNNER_TEMP/erechnung-scanner.XXXXXX")
+          uv run --locked python scripts/make_test_scanner_snapshot.py "$scanner_dir"
+          make fetch-validators
+          docker build --build-context validators=.local/validators --build-context scanner="$scanner_dir" \
+            -f deploy/sandbox/Dockerfile --iidfile "$RUNNER_TEMP/security-worker.id" .
+      - name: Process frozen controls with network denied
+        env:
+          MODEL: qwen3-vl:2b-instruct-q4_K_M
+          RUNTIME: ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592
+          RELAY: python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+        run: |
+          sockets=$(mktemp -d "$RUNNER_TEMP/erechnung-security.XXXXXX")
+          trap 'docker rm --force security-relay security-runtime security-provision >/dev/null 2>&1 || true; docker volume rm security-model >/dev/null 2>&1 || true' EXIT
+          docker volume create security-model
+          docker run --detach --rm --name security-provision --volume security-model:/root/.ollama "$RUNTIME" serve
+          for _attempt in {1..30}; do
+            if docker exec security-provision ollama list >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec security-provision ollama pull "$MODEL"
+          docker rm --force security-provision
+          docker run --detach --rm --pull=never --name security-runtime --network none \
+            --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 \
+            --memory 9g --tmpfs /tmp:rw,size=512m --volume security-model:/root/.ollama:ro \
+            --env OLLAMA_NO_CLOUD=1 --env OLLAMA_HOST=127.0.0.1:11434 --env OLLAMA_NUM_PARALLEL=1 "$RUNTIME" serve
+          test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' security-runtime)" = none
+          docker run --detach --rm --name security-relay --network container:security-runtime \
+            --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 32 \
+            --user "$(id -u):$(id -g)" --volume "$sockets:/ipc" \
+            --volume "$PWD/scripts/m2_inference_relay.py:/relay.py:ro" \
+            "$RELAY" python /relay.py /ipc/model.sock
+          socket="$sockets/model.sock"
+          for _attempt in {1..30}; do
+            if curl --silent --fail --max-time 1 --unix-socket "$socket" http://localhost/api/tags >/dev/null; then break; fi
+            sleep 1
+          done
+          uv run --locked python scripts/verify_m2_security_model.py \
+            --socket "$socket" --worker-image "$(cat "$RUNNER_TEMP/security-worker.id")" \
+            --output "$RUNNER_TEMP/m2-live-security.json"
+      - name: Retain the synthetic live report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: m2-live-security
+          path: ${{ runner.temp }}/m2-live-security.json
+          if-no-files-found: error
+          retention-days: 30
