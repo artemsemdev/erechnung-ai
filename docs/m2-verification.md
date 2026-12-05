@@ -37,3 +37,7 @@ The test snapshot contains one harmless synthetic signature. Its image is for th
 `make test-reviewdb` uses a dedicated PostgreSQL test database from `ERECHNUNG_REVIEW_TEST_DSN`. It exercises a real LangGraph interrupt and checkpoint resume and PostgreSQL transactions, including restart, concurrent reviewers, stale revisions, replay and an injected event failure after the record update.
 
 Review records and append-only application events are the authoritative state. The LangGraph thread for a specific receipt and revision contains only identifiers and the decision. Replaying a checkpoint performs no booking or approval side effect. Production backup covers both the domain tables and the checkpointer tables. Keep checkpoints through pending review and the site's recovery window. Apply the documented retention policy during deployment. [Recovery rehearsal #27](https://github.com/artemsemdev/erechnung-ai/issues/27)
+
+## Approval and evidence boundary
+
+The authorization guard protects the current admission generation while checking invoice policy, active supplier bank data and the booking mapping. Approval binds the exact review revision, policy generation, scanner snapshot, bank evidence and proposal digest. Export recomputes that context. A current hold, invalid bank verification or stale revision stops the operation. Ordinary review receives a bounded PNG from the current worker result. Quarantined originals remain under the admission operator's control.

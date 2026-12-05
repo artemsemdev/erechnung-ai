@@ -21,6 +21,7 @@ from psycopg.types.json import Jsonb
 from pydantic import Field, model_validator
 
 from ..models import Contract, Finding, Invoice
+from .booking import BookingOverride
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS invoice_review (
@@ -55,6 +56,7 @@ class ReviewDraft(Contract):
     security_generation: int = Field(default=1, ge=1)
     invoice: Invoice
     findings: tuple[Finding, ...] = ()
+    booking_override: BookingOverride | None = None
 
 
 class ReviewRecord(ReviewDraft):
@@ -169,6 +171,8 @@ class ReviewRepository:
         key: str,
         invoice: Invoice,
         reason: str,
+        *,
+        booking_override: BookingOverride | None = None,
     ) -> ReviewRecord:
         reason = reason.strip()
         if not 1 <= len(reason) <= 200:
@@ -179,7 +183,12 @@ class ReviewRepository:
             actor,
             key,
             "edit",
-            {"invoice": invoice.model_dump(mode="json")},
+            {
+                "invoice": invoice.model_dump(mode="json"),
+                "booking_override": booking_override.model_dump(mode="json")
+                if booking_override
+                else None,
+            },
             lambda record: record.model_copy(
                 update={
                     "invoice": invoice,
@@ -187,6 +196,7 @@ class ReviewRepository:
                     "status": ReviewStatus.PENDING,
                     "approved_by": None,
                     "approval_context": None,
+                    "booking_override": booking_override,
                 }
             ),
             reason=reason,
