@@ -158,3 +158,44 @@ def require_security_results(junit: Path, names: Set[str]) -> None:
         raise ValueError(
             "Missing or failed required security checks: " + ", ".join(sorted(missing))
         )
+
+
+def evaluate_live_security(
+    manifest: bytes, report: Mapping[str, Any]
+) -> dict[str, dict[str, int]]:
+    if report["security_manifest_sha256"] != sha256(manifest).hexdigest():
+        raise ValueError("Live security dataset revision does not match the manifest.")
+    cases = {case["id"]: case for case in json.loads(manifest)["cases"]}
+    observations = {case["id"]: case for case in report["cases"]}
+    if cases.keys() != observations.keys() or len(observations) != len(report["cases"]):
+        raise ValueError("Live security control roster changed.")
+    summary: defaultdict[str, Counter[str]] = defaultdict(Counter)
+    for label, expected in cases.items():
+        actual = observations[label]
+        if (
+            actual["lane"] != expected["lane"]
+            or actual["screening"] != expected["security"]
+            or actual["screening_reason"] != expected["reason"]
+            or actual["model_calls"] != expected["model_calls"]
+            or actual["result_reason"] == "LOCAL_MODEL_UNAVAILABLE"
+        ):
+            raise ValueError(f"{label}: missing evidence or unexpected security effect")
+        lane = summary[expected["lane"]]
+        lane["cases"] += 1
+        lane["false_quarantines"] += 0
+        lane["missed_quarantines"] += 0
+        lane["quarantined"] += int(actual["screening"] == "quarantined")
+        lane["model_calls"] += actual["model_calls"]
+        lane["manual_review"] += int(actual["text_or_model_status"] == "needs_review")
+        scores = actual.get("verified_fields")
+        lane["model_abstention"] += int(
+            bool(
+                actual["model_calls"]
+                and scores
+                and any(
+                    field["expected"] is not None and field["candidate"] is None
+                    for field in scores["fields"].values()
+                )
+            )
+        )
+    return {lane: dict(count) for lane, count in sorted(summary.items())}
