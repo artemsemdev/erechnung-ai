@@ -42,8 +42,12 @@ jobs:
         with:
           version: "0.13.13"
           enable-cache: false
-      - name: Check formatting, types, and unit tests
-        run: make check test
+      - name: Check formatting, types and fixture integrity
+        run: make check check-code
+      - name: Run unit tests
+        run: make test-unit
+      - name: Run component tests
+        run: make test-component
       - name: Audit locked runtime dependencies
         run: |
           requirements=$(mktemp "$RUNNER_TEMP/erechnung-runtime.XXXXXX")
@@ -57,5 +61,7 @@ jobs:
           java-version: "21"
       - name: Provision pinned validators and FeRD fixture
         run: make fetch-validators fetch-samples PYTHON='uv run --locked python'
-      - name: Run structured intake integration tests
-        run: make test-integration
+      - name: Check reference invoice field mapping
+        run: make test-reference
+      - name: Run installed CLI end-to-end tests
+        run: make test-e2e
