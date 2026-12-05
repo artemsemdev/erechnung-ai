@@ -18,7 +18,10 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from time import monotonic, time
 from typing import Literal, Self
 from uuid import uuid4
+from xml.etree.ElementTree import ParseError
 
+from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import fromstring
 from pydantic import Field, ValidationError, model_validator
 
 from ..classify import MAX_DOCUMENT_BYTES, classify
@@ -58,6 +61,18 @@ class ScanOutcome:
     revision: str | None = None
 
 
+class TextRegion(Contract):
+    text: str = Field(min_length=1, max_length=320)
+    bounds: tuple[float, float, float, float]
+
+    @model_validator(mode="after")
+    def bounded(self) -> Self:
+        left, top, right, bottom = self.bounds
+        if not (0 <= left < right <= 1 and 0 <= top < bottom <= 1):
+            raise ValueError("Text evidence must be inside the page.")
+        return self
+
+
 class VisualPage(Contract):
     number: int = Field(ge=1, le=8)
     width: int = Field(ge=1, le=1280)
@@ -65,6 +80,7 @@ class VisualPage(Contract):
     text: str = Field(max_length=24_000)
     text_origin: Literal["pdf", "ocr"]
     raster_base64: str = Field(min_length=1, max_length=4 * 1024 * 1024)
+    regions: tuple[TextRegion, ...] = Field(default=(), max_length=500)
 
 
 class WorkerReport(Contract):
@@ -186,6 +202,7 @@ def render_visual(path: Path, texts: tuple[str, ...]) -> tuple[VisualPage, ...]:
             or sum(file.stat().st_size for file in files) > MAX_RASTER_BYTES
         ):
             raise WorkerFailure("VISUAL_RASTER_LIMIT")
+        positional = _text_regions(path) if any(text.strip() for text in texts) else ()
         pages = []
         for index, (file, text) in enumerate(zip(files, texts, strict=True), start=1):
             raster = file.read_bytes()
@@ -228,11 +245,60 @@ def render_visual(path: Path, texts: tuple[str, ...]) -> tuple[VisualPage, ...]:
                     text=text,
                     text_origin=origin,
                     raster_base64=base64.b64encode(raster).decode("ascii"),
+                    regions=positional[index - 1] if index <= len(positional) else (),
                 )
             )
         return tuple(pages)
     except (OSError, subprocess.SubprocessError, ValidationError) as error:
         raise WorkerFailure("VISUAL_PREPROCESS_FAILED") from error
+
+
+def _text_regions(path: Path) -> tuple[tuple[TextRegion, ...], ...]:
+    destination = path.parent / "layout.xhtml"
+    try:
+        subprocess.run(
+            ["pdftotext", "-bbox-layout", "-enc", "UTF-8", str(path), str(destination)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=True,
+        )
+        with destination.open("rb") as stream:
+            content = stream.read(2_000_001)
+        if len(content) > 2_000_000:
+            return ()
+        document = fromstring(content, forbid_entities=True, forbid_external=True)
+        pages = []
+        for page in document.findall(".//{*}page"):
+            width, height = float(page.attrib["width"]), float(page.attrib["height"])
+            if not width > 0 or not height > 0:
+                return ()
+            regions: list[TextRegion] = []
+            for line in page.findall(".//{*}line"):
+                text = " ".join((word.text or "") for word in line.findall("{*}word"))
+                bounds = (
+                    float(line.attrib["xMin"]) / width,
+                    float(line.attrib["yMin"]) / height,
+                    float(line.attrib["xMax"]) / width,
+                    float(line.attrib["yMax"]) / height,
+                )
+                if 1 <= len(text) <= 320 and len(regions) < 500:
+                    try:
+                        regions.append(TextRegion(text=text, bounds=bounds))
+                    except ValidationError:
+                        continue
+            pages.append(tuple(regions))
+        return tuple(pages)
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        ParseError,
+        DefusedXmlException,
+        subprocess.SubprocessError,
+    ):
+        return ()
 
 
 def process_file(
