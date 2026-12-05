@@ -6,3 +6,5 @@
 | [ADR 0001](0001-deterministic-document-routing.md) | Accepted for pilot design | Route structured input through deterministic parsing and versioned validation. |
 | [ADR 0002](0002-review-and-export.md) | Accepted for pilot design | Persist resumable review and approval-bound exports on one host. |
 | [ADR 0003](0003-evaluation-and-telemetry.md) | Accepted for pilot design | Keep customer telemetry local and replay evaluations from frozen fixtures. |
+| [ADR 0004](0004-supplier-bank-details.md) | Accepted for pilot design | Require independent verification for changed supplier bank details. |
+| [ADR 0005](0005-early-outbound-proof.md) | Accepted for pilot design | Verify the ERP-to-ZUGFeRD bridge early using a bounded input. |
