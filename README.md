@@ -52,7 +52,7 @@ uv run --locked erechnung-ai ingest samples/kosit/01.01a-INVOICE_ubl.xml \
 
 The command records the original bytes and decision in a company-local SQLite file under `.local/`. The output is JSON with the SHA-256 receipt, format and profile, validator and findings, normalized invoice and field evidence. The KoSIT example is accepted with a visible validator warning. The same bytes get the same receipt when submitted again.
 
-Run `make check test` for fixture, format, typing and unit checks. Run `make fetch-samples PYTHON='uv run --locked python'` and `make test-integration` for the FeRD scenario and the real KoSIT and Mustang CLI checks. [M1 verification and exit codes](docs/m1-verification.md) · [Schema](docs/architecture/intake-contract.md)
+Run `make check test` for fast checks, including unit and component tests. After `make fetch-samples PYTHON='uv run --locked python'`, run `make test-integration` for reference mapping and end-to-end tests with the installed command, SQLite and real KoSIT and Mustang validators. [Test suites, expected outcomes and exit codes](docs/m1-verification.md#test-suites) · [Schema](docs/architecture/intake-contract.md)
 
 ## Contributing
 

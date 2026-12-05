@@ -34,16 +34,26 @@ The first two commands return `accepted`. The FeRD command returns `needs_review
 | 4 | `unsupported` format, profile or visual route for M1 |
 | 1 | Operational error on stderr, including unreadable or oversized input |
 
-## Acceptance evidence
+## Test suites
 
-A local CPU run on macOS arm64 with Python 3.13.18 and Temurin Java 21.0.11 passed 76 unit tests and four integration tests. The integration suite completed in about 81 seconds on that host. This is a test-run duration.
+GitHub Actions runs each suite as a named step in the required [Repository checks](https://github.com/artemsemdev/erechnung-ai/actions/workflows/ci.yml). The integration command covers the reference and CLI suites. Provision the reference files and Java validators before running it.
+
+| Suite | Local command | What it proves |
+| --- | --- | --- |
+| Unit | `make test-unit` | Classification, monetary precision, VAT reconciliation and IBAN decisions. Validator subprocess responses are controlled for warnings, timeouts and invalid reports. [Policy tests](../tests/test_policy.py) · [Bank tests](../tests/test_bank.py) · [Validator tests](../tests/test_validators.py) |
+| Component | `make test-component` | SQLite preserves bytes, deduplicates concurrent arrivals and keeps the previous decision after a failed transaction. Service tests use a stub validator to exercise retries and the synthetic accounting cases. [Storage tests](../tests/test_store.py) · [Intake tests](../tests/test_intake.py) · [Accounting cases](../tests/test_domain_fixtures.py) |
+| Reference mapping | `make test-reference` | The official FeRD embedded XML produces the expected business fields, including both VAT rates and explicit zero prepayment. [Mapping test](../tests/test_normalize.py) |
+| CLI end-to-end | `make test-e2e` | A fresh process invokes the installed command from outside the checkout. The tests check invoice validation, JSON and exit codes. A second process reuses the same SQLite receipt and preserves the bank hold history. [CLI tests](../tests/e2e/test_structured_intake.py) |
+
+## Acceptance evidence
 
 | Scenario | Observed outcome |
 | --- | --- |
 | Official KoSIT pair | KoSIT Validator 1.6.3 and XRechnung 3.0.2 rules dated 2026-08-31 accepted UBL and CII. Both retained `BR-DE-TMP-32` and normalized equivalent invoice identifiers, currency, net `314.86`, VAT `22.04` and gross `336.9`. |
 | Official FeRD case | Mustang 2.26.0 accepted both PDF/A container and embedded EN16931 XML. The result preserves rates 7% and 19% and gross `529.87`. Payment-method review and `HYBRID_RENDER_UNCHECKED` make the business and visual checks visible. |
 | Invalid structured invoice | A schema-invalid UBL submitted through the CLI produced an invalid validator result and a blocked disposition. Tests distinguish malformed bytes and timeout. |
-| Duplicate and bank hold | Unit tests confirm one record under concurrent receipt, business-key duplicates across equivalent representations, a checksum-valid bank mismatch that hard-blocks the invoice, and a fresh decision after a verified master revision. Masked audit events retain both decisions. |
+| Duplicate and bank hold | A checksum-valid mismatch blocks a valid KoSIT invoice. A second CLI process rechecks the same bytes with the verified master, and SQLite contains one original, both sources, the new decision and a masked event for each check. Component tests also cover concurrent receipts and business-key duplicates across equivalent representations. |
+| Unavailable validator, scan or missing file | A structured invoice without a validator returns `blocked` and reports validation unavailable. A scan returns `unsupported`. A missing input produces a structured error on stderr and leaves no receipt database. |
 | Accounting cases | The [synthetic manifest](../samples/m1/manifest.json) records expected dispositions and checked values for each case. Those cases use a stub validator to exercise domain policy. A hybrid case verifies the embedded-data source while leaving visual comparison explicitly unverified. |
 
 Use the [reference guide](../samples/README.md) for official pinned versions and hashes. The local database and JSON receipts can contain financial data. Use the checked-in synthetic master only with the public KoSIT fixture. A company configures its own independently verified master and operator access before a customer trial.
