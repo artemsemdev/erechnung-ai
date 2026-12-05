@@ -10,9 +10,10 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from erechnung_ai.models import DocumentFormat
-from erechnung_ai.pilot.admission import AdmissionGate, SecurityStatus
+from erechnung_ai.pilot.admission import AdmissionGate, Operator, SecurityStatus
 from erechnung_ai.pilot.booking import BookingMapping
 from erechnung_ai.pilot.datev import DatevProfile
+from erechnung_ai.pilot.inference import InferenceRequest, ModelReply, model_for_receipt
 from erechnung_ai.pilot.review import ReviewRepository, ReviewStatus, ReviewWorkflow
 from erechnung_ai.pilot.review_ui import ReviewConfig, ReviewUser, create_app
 from erechnung_ai.pilot.worker import VisualPage, WorkerReport
@@ -172,3 +173,27 @@ def test_german_review_entry_point_applies_role_revision_and_safe_preview(
     )
     assert attachment.headers["content-disposition"].startswith("attachment;")
     assert client.post(export, auth=AP, data=fields).content == attachment.content
+
+    gate.reprocess(case, 1, Operator(identifier="operator", role="security"))
+    claim = gate.claim(case)
+    assert claim
+    gate.finish(claim, SecurityStatus.QUARANTINED, "SCREENING_HIT")
+
+    def forbidden_model(request: InferenceRequest) -> ModelReply:
+        raise AssertionError("A quarantined receipt reached the model")
+
+    assert model_for_receipt(gate, case, forbidden_model) is None
+    held = client.get(f"/belege/{case}", auth=AP)
+    assert "SCREENING_HIT" in held.text and "Sichere Vorschau" not in held.text
+    assert client.get(f"/belege/{case}/vorschau/1.png", auth=AP).status_code == 409
+    assert (
+        client.post(
+            approve,
+            auth=AP,
+            data={"revision": "2", "csrf": token},
+        ).status_code
+        == 409
+    )
+    assert client.post(export, auth=AP, data=fields).status_code == 409
+    events = ReviewRepository(dsn).events(case)
+    assert [event.action for event in events] == ["open", "edit", "approve", "export"]
