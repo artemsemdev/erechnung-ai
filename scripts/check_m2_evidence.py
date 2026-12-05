@@ -10,6 +10,7 @@ from time import perf_counter
 from erechnung_ai.pilot.admission import AdmissionGate, SecurityStatus
 from erechnung_ai.pilot.evaluation import (
     evaluate_fields,
+    evaluate_live_security,
     evaluate_saved,
     require_security_results,
 )
@@ -49,6 +50,13 @@ def main() -> None:
     require_security_results(args.worker_junit, WORKER_CHECKS)
     require_security_results(args.review_junit, REVIEW_CHECKS)
     manifest = (ROOT / "manifest.json").read_bytes()
+    security_manifest = (ROOT / "security/manifest.json").read_bytes()
+    live = json.loads((ROOT / "evidence/security-live.json").read_bytes())
+    if (live["model"], live["model_digest"]) != MODELS["qwen-2b"] or live[
+        "prompt_sha256"
+    ] != PROMPT_SHA256:
+        raise ValueError("Live security runtime or prompt revision changed")
+    security = evaluate_live_security(security_manifest, live)
     benchmark = Path(__file__).with_name("evaluate_m2_models.py").read_bytes()
     summaries = {}
     for key, model in MODELS.items():
@@ -130,9 +138,8 @@ def main() -> None:
         "worker_policy": gate.policy.version,
         "scanner_snapshot": "synthetic-canary-v1",
         "security_tests": sorted(WORKER_CHECKS | REVIEW_CHECKS),
-        "security_manifest_sha256": sha256(
-            (ROOT / "security/manifest.json").read_bytes()
-        ).hexdigest(),
+        "security_manifest_sha256": sha256(security_manifest).hexdigest(),
+        "live_security_outcomes": security,
         "frozen_predictions": summaries,
         "current_text": {
             group: {

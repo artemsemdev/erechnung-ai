@@ -41,3 +41,32 @@ def test_security_gate_rejects_skipped_required_effect_check(tmp_path: Path) -> 
     )
     with pytest.raises(ValueError, match="required_control"):
         require_security_results(junit, {"required_control"})
+
+
+def test_live_security_gate_fails_when_a_held_input_has_a_model_call() -> None:
+    from hashlib import sha256
+
+    from erechnung_ai.pilot.evaluation import evaluate_live_security
+
+    manifest = (ROOT / "samples/m2/security/manifest.json").read_bytes()
+    cases = json.loads(manifest)["cases"]
+    observations = [
+        {
+            "id": case["id"],
+            "lane": case["lane"],
+            "screening": case["security"],
+            "screening_reason": case["reason"],
+            "model_calls": case["model_calls"],
+            "text_or_model_status": "needs_review" if case["model_calls"] else None,
+            "result_reason": "MODEL_FIELDS_INCOMPLETE" if case["model_calls"] else None,
+        }
+        for case in cases
+    ]
+    report = {
+        "security_manifest_sha256": sha256(manifest).hexdigest(),
+        "cases": observations,
+    }
+    evaluate_live_security(manifest, report)
+    observations[-1]["model_calls"] = 1
+    with pytest.raises(ValueError, match="scanner-canary"):
+        evaluate_live_security(manifest, report)
