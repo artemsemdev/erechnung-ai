@@ -1,12 +1,8 @@
-"""Acceptance checks for structured intake via the service and CLI."""
+"""Component checks for structured intake with SQLite and a stub validator."""
 
-import os
 import sqlite3
-import subprocess
-import sys
 from contextlib import closing
 from datetime import date
-from decimal import Decimal
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -27,12 +23,12 @@ from erechnung_ai.models import (
 )
 from erechnung_ai.store import IntakeStore
 
+pytestmark = pytest.mark.component
+
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "samples"
 UBL = SAMPLES / "kosit/01.01a-INVOICE_ubl.xml"
 CII = SAMPLES / "kosit/01.01a-INVOICE_uncefact.xml"
-FERD = SAMPLES / "downloaded/ferd-2.5.2.pdf"
-KOSIT_MASTER = SAMPLES / "m1/supplier-master.json"
 EXAMPLE_DATE = date(2026, 12, 5)
 KO_SIT_DUMMY_IBAN = "DE79000000001234567890"
 
@@ -186,147 +182,3 @@ def test_visual_scan_and_unsupported_profile_do_not_invoke_validators(
     assert "UNSUPPORTED_PROFILE" in _findings(unsupported)
     assert visual.invoice is None and unsupported.invoice is None
     assert validator.calls == []
-
-
-@pytest.fixture
-def validator_artifacts() -> Path:
-    artifacts = Path(
-        os.environ.get("ERECHNUNG_VALIDATORS", str(ROOT / ".local/validators"))
-    ).resolve()
-    for artifact in (
-        "validator-1.6.3-standalone.jar",
-        "kosit/scenarios.xml",
-        "Mustang-CLI-2.26.0.jar",
-    ):
-        assert (artifacts / artifact).is_file(), (
-            f"Missing pinned artifact {artifact}; run make fetch-validators "
-            "or set ERECHNUNG_VALIDATORS to a provisioned directory."
-        )
-    return artifacts
-
-
-def _run_cli(
-    cwd: Path,
-    document: Path,
-    database: str,
-    validators: Path,
-    expected_exit: int,
-    *options: str,
-) -> IntakeResult:
-    completed = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "erechnung_ai",
-            "ingest",
-            str(document),
-            "--store",
-            database,
-            "--validators",
-            str(validators),
-            "--validator-timeout",
-            "60",
-            *options,
-        ],
-        cwd=cwd,
-        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
-        check=False,
-        text=True,
-        capture_output=True,
-        timeout=75,
-    )
-    assert completed.returncode == expected_exit, completed.stdout or completed.stderr
-    return IntakeResult.model_validate_json(completed.stdout)
-
-
-@pytest.mark.integration
-def test_cli_accepts_kosit_reference_pair_with_real_validator(
-    tmp_path: Path, validator_artifacts: Path
-) -> None:
-    ubl = _run_cli(
-        tmp_path,
-        UBL,
-        "ubl.sqlite3",
-        validator_artifacts,
-        0,
-        "--supplier-master",
-        str(KOSIT_MASTER),
-    )
-    cii = _run_cli(
-        tmp_path,
-        CII,
-        "cii.sqlite3",
-        validator_artifacts,
-        0,
-        "--supplier-master",
-        str(KOSIT_MASTER),
-    )
-
-    assert ubl.format == DocumentFormat.XRECHNUNG_UBL
-    assert cii.format == DocumentFormat.XRECHNUNG_CII
-    for result, source in ((ubl, UBL), (cii, CII)):
-        assert result.original_sha256 == sha256(source.read_bytes()).hexdigest()
-        assert result.profile is not None and "xrechnung_3.0" in result.profile
-        assert result.disposition == Disposition.ACCEPTED
-        assert result.validation is not None
-        assert result.validation.status == ValidationStatus.VALID
-        assert (result.validation.validator, result.validation.version) == (
-            "KoSIT",
-            "1.6.3",
-        )
-        assert "2026-08-31" in result.validation.rules
-        assert any(
-            finding.code == "BR-DE-TMP-32" and finding.severity == Severity.WARNING
-            for finding in result.findings
-        )
-        assert result.bank_check is not None and result.bank_check.status == "verified"
-
-    assert ubl.invoice and cii.invoice
-    assert ubl.invoice.model_dump(exclude={"evidence"}) == cii.invoice.model_dump(
-        exclude={"evidence"}
-    )
-    assert ubl.invoice.totals.tax == Decimal("22.04")
-
-
-@pytest.mark.integration
-def test_cli_reads_ferd_embedded_invoice_and_reports_review(
-    tmp_path: Path, validator_artifacts: Path
-) -> None:
-    assert FERD.is_file(), (
-        "Run make fetch-samples to provision the pinned FeRD reference."
-    )
-    result = _run_cli(tmp_path, FERD, "hybrid.sqlite3", validator_artifacts, 2)
-
-    assert result.format == DocumentFormat.ZUGFERD
-    assert result.profile == "urn:cen.eu:en16931:2017"
-    assert result.disposition == Disposition.NEEDS_REVIEW
-    assert result.original_sha256 == sha256(FERD.read_bytes()).hexdigest()
-    assert result.validation is not None
-    assert result.validation.status == ValidationStatus.VALID
-    assert (result.validation.validator, result.validation.version) == (
-        "Mustang",
-        "2.26.0",
-    )
-    assert result.validation.container_valid is True
-    assert result.validation.xml_valid is True
-    assert {"PAYMENT_METHOD_REVIEW", "HYBRID_RENDER_UNCHECKED"} <= _findings(result)
-    assert result.invoice is not None
-    assert result.invoice.invoice_id == "471102"
-    assert result.invoice.totals.gross == Decimal("529.87")
-    assert {tax.rate for tax in result.invoice.taxes} == {Decimal(7), Decimal(19)}
-
-
-@pytest.mark.integration
-def test_cli_blocks_well_formed_invoice_rejected_by_real_kosit(
-    tmp_path: Path, validator_artifacts: Path
-) -> None:
-    invalid = tmp_path / "missing-invoice-id.xml"
-    invalid.write_bytes(UBL.read_bytes().replace(b"<cbc:ID>123456XX</cbc:ID>", b"", 1))
-    result = _run_cli(tmp_path, invalid, "invalid.sqlite3", validator_artifacts, 3)
-
-    assert result.format == DocumentFormat.XRECHNUNG_UBL
-    assert result.disposition == Disposition.BLOCKED
-    assert result.validation is not None
-    assert result.validation.status == ValidationStatus.INVALID
-    assert "VALIDATION_INVALID" in _findings(result)
-    assert result.invoice is None

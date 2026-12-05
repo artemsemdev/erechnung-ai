@@ -16,6 +16,8 @@ from erechnung_ai.models import (
 )
 from erechnung_ai.store import IntakeStore
 
+pytestmark = pytest.mark.component
+
 
 def result_for(digest: str, received: bool, candidate: bool) -> IntakeResult:
     return IntakeResult(

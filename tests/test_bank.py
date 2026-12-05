@@ -104,6 +104,7 @@ def test_only_independently_configured_payee_is_allowed() -> None:
     assert not reasons
 
 
+@pytest.mark.component
 def test_updated_master_rechecks_same_receipt_and_keeps_masked_history(
     tmp_path: Path,
 ) -> None:

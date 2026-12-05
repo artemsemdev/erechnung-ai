@@ -40,7 +40,10 @@ python_version = "3.13"
 strict = true
 
 [tool.pytest.ini_options]
+addopts = "--strict-markers"
 testpaths = ["tests"]
 markers = [
-  "integration: requires the pinned external invoice validators and FeRD fixture",
+  "component: exercises application components with real SQLite or synthetic invoice cases",
+  "integration: external reference fixtures and pinned invoice validator checks",
+  "e2e: runs the installed CLI in a separate process",
 ]

@@ -40,8 +40,9 @@ def test_kosit_pair_normalizes_to_the_same_business_values() -> None:
 @pytest.mark.integration
 def test_ferd_embedded_xml_keeps_both_vat_rates_and_explicit_zero() -> None:
     sample = SAMPLES / "downloaded/ferd-2.5.2.pdf"
-    if not sample.exists():
-        pytest.skip("run make fetch-samples to provision the pinned FeRD reference")
+    assert sample.is_file(), (
+        "Run make fetch-samples to provision the pinned FeRD fixture."
+    )
     attachment = next(
         a for a in PdfReader(sample).attachment_list if a.name == "factur-x.xml"
     )
