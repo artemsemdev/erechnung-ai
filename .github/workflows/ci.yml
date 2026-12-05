@@ -73,7 +73,9 @@ jobs:
             --build-context scanner="$scanner_dir" \
             -f deploy/sandbox/Dockerfile --iidfile "$RUNNER_TEMP/erechnung-worker.id" .
       - name: Verify the isolated Linux worker
-        run: ERECHNUNG_WORKER_IMAGE="$(cat "$RUNNER_TEMP/erechnung-worker.id")" make test-worker
+        run: |
+          PYTEST_ADDOPTS="--junitxml=$RUNNER_TEMP/m2-worker.xml" \
+            ERECHNUNG_WORKER_IMAGE="$(cat "$RUNNER_TEMP/erechnung-worker.id")" make test-worker
       - name: Verify PostgreSQL review persistence
         run: |
           fixture_container=erechnung-ci-review-db
@@ -90,5 +92,37 @@ jobs:
           done
           docker exec "$fixture_container" pg_isready -h 127.0.0.1 -q -U postgres
           fixture_port=$(docker port "$fixture_container" 5432/tcp)
-          ERECHNUNG_REVIEW_TEST_DSN="postgresql://postgres:erechnung_fixture_only@$fixture_port/postgres" \
+          PYTEST_ADDOPTS="--junitxml=$RUNNER_TEMP/m2-review.xml" \
+            ERECHNUNG_REVIEW_TEST_DSN="postgresql://postgres:erechnung_fixture_only@$fixture_port/postgres" \
             make test-reviewdb
+      - name: Determine whether to run M2 extraction evidence
+        id: m2-paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only "$BASE_SHA...HEAD" > "$RUNNER_TEMP/m2-changes.txt"
+            if grep -Eq '^(src/|scripts/|samples/|tests/|prompts/|deploy/|config/|\.github/workflows/|pyproject\.toml$|uv\.lock$|Makefile$)' "$RUNNER_TEMP/m2-changes.txt"; then
+              echo 'changed=true' >> "$GITHUB_OUTPUT"
+            else
+              echo 'No changes to the pilot inputs or evaluation paths.'
+            fi
+          fi
+      - name: Gate M2 extraction and security evidence
+        if: steps.m2-paths.outputs.changed == 'true'
+        run: |
+          uv run --locked python scripts/check_m2_evidence.py \
+            --worker-image "$(cat "$RUNNER_TEMP/erechnung-worker.id")" \
+            --worker-junit "$RUNNER_TEMP/m2-worker.xml" \
+            --review-junit "$RUNNER_TEMP/m2-review.xml" \
+            --output "$RUNNER_TEMP/m2-evidence.json"
+      - name: Publish M2 synthetic evidence
+        if: steps.m2-paths.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: m2-regression-evidence
+          path: ${{ runner.temp }}/m2-evidence.json
+          if-no-files-found: error
+          retention-days: 30

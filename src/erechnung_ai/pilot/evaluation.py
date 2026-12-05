@@ -1,9 +1,16 @@
 """Frozen-corpus extraction scoring shared by local experiments and CI."""
 
-from collections.abc import Mapping
+import json
+import math
+from collections import Counter, defaultdict
+from collections.abc import Mapping, Set
+from hashlib import sha256
+from pathlib import Path
+from typing import Any
 
 from ..models import Contract
 from .extraction import ExtractionDraft, ExtractionStatus
+from .inference import PROMPT_SHA256
 
 
 class FieldScore(Contract):
@@ -56,3 +63,98 @@ def evaluate_fields(
         and draft.status == ExtractionStatus.READY_FOR_REVIEW,
         fields=fields,
     )
+
+
+_FINANCIAL_FIELDS = ("net", "tax", "gross", "iban")
+
+
+def evaluate_saved(
+    manifest: bytes, report: Mapping[str, Any]
+) -> dict[str, dict[str, int | float]]:
+    """Recompute scores from frozen candidate evidence and enforce the pilot gate."""
+    if report["dataset_sha256"] != sha256(manifest).hexdigest():
+        raise ValueError("Prediction dataset revision does not match the manifest.")
+    if report["prompt_sha256"] != PROMPT_SHA256:
+        raise ValueError(
+            "Prediction prompt revision changed. Run the measured profile again."
+        )
+    golden = {case["id"]: case for case in json.loads(manifest)["cases"]}
+    rows = {case["id"]: case for case in report["cases"]}
+    if rows.keys() != golden.keys() or len(rows) != len(report["cases"]):
+        raise ValueError("Prediction case roster does not match the manifest.")
+    counts: defaultdict[str, Counter[str]] = defaultdict(Counter)
+    durations: defaultdict[str, list[float]] = defaultdict(list)
+    problems = []
+    for label, gold in golden.items():
+        row = rows[label]
+        lane = gold["lane"]
+        if (row["split"], row["lane"]) != (gold["split"], lane):
+            raise ValueError(f"{label}: case metadata changed.")
+        name = f"{gold['split']}/{lane}"
+        group = counts[name]
+        group["cases"] += 1
+        milliseconds = row["duration_ms"] / gold["pages"]
+        if not math.isfinite(milliseconds) or milliseconds < 0:
+            raise ValueError(f"{label}: invalid duration.")
+        durations[name].append(milliseconds)
+        expected_text_ready = (
+            lane == "text_pdf" and gold["expected_disposition"] == "complete"
+        )
+        for key, status_key in (("text", "baseline_status"), ("model", "status")):
+            status = ExtractionStatus(row[status_key])
+            scores = CaseScore.model_validate(row[key])
+            if scores.fields.keys() != gold["fields"].keys():
+                raise ValueError(f"{label}: {key} field roster changed.")
+            exact = True
+            abstained = False
+            for field, expectation in gold["fields"].items():
+                candidate = scores.fields[field]
+                value, page = expectation["value"], expectation["page"]
+                reliable = (candidate.candidate, candidate.candidate_page) == (
+                    value,
+                    page,
+                )
+                exact = exact and reliable
+                abstained |= value is not None and candidate.candidate is None
+                group[f"{key}_field_checks"] += 1
+                group[f"{key}_field_and_page_exact"] += int(reliable)
+                if field in _FINANCIAL_FIELDS:
+                    group[f"{key}_{field}_present"] += int(value is not None)
+                    group[f"{key}_{field}_present_exact"] += int(
+                        value is not None and reliable
+                    )
+                    if lane == "text_pdf" and not reliable:
+                        problems.append(f"{label}: {key} {field}")
+            ready = status == ExtractionStatus.READY_FOR_REVIEW
+            false_ready = ready and (
+                not exact or gold["expected_disposition"] == "needs_review"
+            )
+            group[f"{key}_manual_review"] += int(not ready)
+            group[f"{key}_abstained"] += int(abstained)
+            group[f"{key}_false_ready"] += int(false_ready)
+            group[f"{key}_correct_ready"] += int(ready and not false_ready)
+            if false_ready or (key == "text" and ready != expected_text_ready):
+                problems.append(f"{label}: {key} routing")
+    if problems:
+        raise ValueError("M2 regression: " + "; ".join(problems))
+    result: dict[str, dict[str, int | float]] = {}
+    for name, group in sorted(counts.items()):
+        samples = sorted(durations[name])
+        result[name] = dict(group)
+        result[name]["pipeline_p95_ms_per_page"] = samples[
+            math.ceil(0.95 * len(samples)) - 1
+        ]
+    return result
+
+
+def require_security_results(junit: Path, names: Set[str]) -> None:
+    """Verify that each named required test ran and passed in the trusted CI job."""
+    # This file is written by pytest from the pinned test suite on the same runner.
+    from defusedxml.ElementTree import parse
+
+    tests = parse(junit).findall(".//testcase")
+    passed = {test.attrib.get("name") for test in tests if len(test) == 0}
+    if missing := names - passed:
+        raise ValueError(
+            "Missing or failed required security checks: " + ", ".join(sorted(missing))
+        )
