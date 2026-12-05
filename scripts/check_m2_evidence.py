@@ -4,6 +4,7 @@ import argparse
 import json
 from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from erechnung_ai.pilot.admission import AdmissionGate, SecurityStatus
@@ -68,46 +69,50 @@ def main() -> None:
     worker = DockerProcess(
         Path("/var/run/docker.sock"), args.worker_image, synthetic=True
     )
-    gate = AdmissionGate(args.output.with_suffix(".receipts.sqlite3"))
-    rows = []
-    for fixture in json.loads(manifest)["cases"]:
-        name = fixture["file"]
-        if (
-            Path(name).name != name
-            or sha256((ROOT / name).read_bytes()).hexdigest() != fixture["sha256"]
-        ):
-            raise ValueError(f"{fixture['id']}: frozen fixture changed")
-        receipt = gate.submit(ROOT, name)
-        state = process_receipt(gate, receipt.id, worker)
-        if state is None or state.status != SecurityStatus.ADMITTED:
-            raise ValueError(
-                f"{fixture['id']}: supported public fixture failed screening"
+    with TemporaryDirectory(prefix="erechnung-gate-") as scratch:
+        gate = AdmissionGate(Path(scratch) / "receipts.sqlite3")
+        rows = []
+        for fixture in json.loads(manifest)["cases"]:
+            name = fixture["file"]
+            if (
+                Path(name).name != name
+                or sha256((ROOT / name).read_bytes()).hexdigest() != fixture["sha256"]
+            ):
+                raise ValueError(f"{fixture['id']}: frozen fixture changed")
+            receipt = gate.submit(ROOT, name)
+            state = process_receipt(gate, receipt.id, worker)
+            if state is None or state.status != SecurityStatus.ADMITTED:
+                raise ValueError(
+                    f"{fixture['id']}: supported public fixture failed screening"
+                )
+            output = gate.output(receipt.id)
+            if output is None:
+                raise ValueError(f"{fixture['id']}: missing screened worker result")
+            report = WorkerReport.model_validate_json(output)
+            expected = "scan" if fixture["lane"] == "scan" else "plain_pdf"
+            if (
+                report.document_format != expected
+                or len(report.pages) != fixture["pages"]
+            ):
+                raise ValueError(f"{fixture['id']}: unexpected worker routing")
+            started = perf_counter()
+            draft = extract_text(report)
+            elapsed_ms = (perf_counter() - started) * 1000
+            score = evaluate_fields(
+                draft, fixture["fields"], fixture["expected_disposition"]
+            ).model_dump(mode="json")
+            rows.append(
+                {
+                    "id": fixture["id"],
+                    "split": fixture["split"],
+                    "lane": fixture["lane"],
+                    "status": draft.status,
+                    "baseline_status": draft.status,
+                    "duration_ms": elapsed_ms,
+                    "text": score,
+                    "model": score,
+                }
             )
-        output = gate.output(receipt.id)
-        if output is None:
-            raise ValueError(f"{fixture['id']}: missing screened worker result")
-        report = WorkerReport.model_validate_json(output)
-        expected = "scan" if fixture["lane"] == "scan" else "plain_pdf"
-        if report.document_format != expected or len(report.pages) != fixture["pages"]:
-            raise ValueError(f"{fixture['id']}: unexpected worker routing")
-        started = perf_counter()
-        draft = extract_text(report)
-        elapsed_ms = (perf_counter() - started) * 1000
-        score = evaluate_fields(
-            draft, fixture["fields"], fixture["expected_disposition"]
-        ).model_dump(mode="json")
-        rows.append(
-            {
-                "id": fixture["id"],
-                "split": fixture["split"],
-                "lane": fixture["lane"],
-                "status": draft.status,
-                "baseline_status": draft.status,
-                "duration_ms": elapsed_ms,
-                "text": score,
-                "model": score,
-            }
-        )
     deterministic = evaluate_saved(
         manifest,
         {
