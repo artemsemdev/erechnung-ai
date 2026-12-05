@@ -1,5 +1,6 @@
 """Atomically retain one invoice receipt and its arrivals in a company-local SQLite database."""
 
+import json
 import os
 import sqlite3
 from collections.abc import Callable, Iterator
@@ -22,7 +23,42 @@ CREATE TABLE IF NOT EXISTS intake_sources (
     source TEXT NOT NULL,
     PRIMARY KEY (sha256, source)
 );
+CREATE TABLE IF NOT EXISTS intake_bank_events (
+    event_id INTEGER PRIMARY KEY,
+    sha256 TEXT NOT NULL REFERENCES intake_documents(sha256),
+    checked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    evidence_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS intake_bank_event_document ON intake_bank_events(sha256, event_id);
 """
+
+
+def _record_bank_event(connection: sqlite3.Connection, result: IntakeResult) -> None:
+    if result.bank_check is None:
+        return
+    evidence = json.dumps(
+        {
+            "check": result.bank_check.model_dump(mode="json"),
+            "reason_codes": [
+                finding.code
+                for finding in result.findings
+                if finding.code.startswith("BANK_")
+            ],
+        },
+        sort_keys=True,
+    )
+    previous = connection.execute(
+        """
+        SELECT evidence_json FROM intake_bank_events
+        WHERE sha256 = ? ORDER BY event_id DESC LIMIT 1
+        """,
+        (result.original_sha256,),
+    ).fetchone()
+    if previous is None or previous[0] != evidence:
+        connection.execute(
+            "INSERT INTO intake_bank_events(sha256, evidence_json) VALUES (?, ?)",
+            (result.original_sha256, evidence),
+        )
 
 
 class IntakeStore:
@@ -95,4 +131,5 @@ class IntakeStore:
                 """,
                 (digest, source),
             )
+            _record_bank_event(connection, result)
         return result
