@@ -13,5 +13,6 @@ build/
 *.jar
 /kosit-config/
 /.local/
+# Includes data/real/ for locally held invoices.
 /data/
 /samples/downloaded/

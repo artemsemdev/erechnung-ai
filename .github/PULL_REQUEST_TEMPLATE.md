@@ -1,9 +1,21 @@
-## Change and rationale
+## Problem
 
-## Linked issue
+<!-- Explain the user or engineering problem. -->
 
-## Verification evidence
+Issue: #
 
-- [ ] Repository checks pass locally.
-- [ ] Relevant acceptance criteria have evidence.
-- [ ] Examples use public reference or synthetic data.
+## Change
+
+<!-- Summarize the change, list verification evidence, and link an ADR for architecture changes. -->
+
+## Eval impact
+
+<!-- For prompt, model or review-threshold changes, link the LangSmith experiment or approved offline run. Compare before and after on the same frozen dataset version, with counts and separate totals and IBAN results. For other changes, state which acceptance checks apply. -->
+
+## Risk
+
+<!-- Describe affected behavior, failure modes, and customer data or deployment impact. -->
+
+## Rollback
+
+<!-- Explain how to revert the code, configuration or migration and what evidence verifies recovery. -->

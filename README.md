@@ -44,7 +44,7 @@ cd erechnung-ai
 make check
 ```
 
-The check verifies the vendored KoSIT files against pinned hashes. The sample guide explains how to download the FeRD hybrid reference and repeat validation with the upstream tools. [Sample and validation guide](samples/README.md)
+The check verifies the vendored KoSIT files against pinned hashes and rejects tracked files under `data/real/`. The sample guide explains how to download the FeRD hybrid reference and repeat validation with the upstream tools. [Sample and validation guide](samples/README.md)
 
 ## Contributing
 
