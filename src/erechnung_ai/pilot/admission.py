@@ -47,6 +47,12 @@ CREATE TABLE IF NOT EXISTS pilot_security_events (
     actor TEXT,
     occurred_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS pilot_worker_observations (
+    receipt_id TEXT NOT NULL REFERENCES pilot_admissions(id),
+    generation INTEGER NOT NULL,
+    scanner_revision TEXT NOT NULL,
+    PRIMARY KEY(receipt_id, generation)
+);
 """
 
 
@@ -417,6 +423,8 @@ class AdmissionGate:
         status: SecurityStatus,
         reason: str,
         result: bytes | None = None,
+        *,
+        scanner_revision: str | None = None,
     ) -> Receipt:
         if not re.fullmatch(r"[A-Z0-9_]{1,64}", reason):
             raise ValueError("Expected a stable security reason code.")
@@ -441,7 +449,7 @@ class AdmissionGate:
                     if result_bytes + len(result) > self.policy.max_original_bytes:
                         status, reason = SecurityStatus.DEFERRED, "RESULT_QUOTA_REACHED"
                         result = None
-                return self._transition(
+                receipt = self._transition(
                     db,
                     row,
                     {
@@ -451,6 +459,12 @@ class AdmissionGate:
                     },
                     output=result,
                 )
+                if scanner_revision is not None:
+                    db.execute(
+                        "INSERT INTO pilot_worker_observations VALUES (?, ?, ?)",
+                        (receipt.id, receipt.generation, scanner_revision),
+                    )
+                return receipt
             self._expire(db, row)
         raise StaleWork("The worker lease expired.")
 

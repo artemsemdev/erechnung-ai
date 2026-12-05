@@ -14,6 +14,7 @@ from pypdf.generic import (
     ArrayObject,
     DictionaryObject,
     EmbeddedFile,
+    IndirectObject,
     NullObject,
     StreamObject,
 )
@@ -55,16 +56,17 @@ class ClassifiedDocument:
     profile: str | None = None
     xml: bytes | None = None
     finding: Finding | None = None
+    visual_text: tuple[str, ...] = ()
 
 
-def classify(payload: bytes) -> ClassifiedDocument:
+def classify(payload: bytes, *, pilot: bool = False) -> ClassifiedDocument:
     """Identify the intake route from bytes, independently of filename or MIME headers."""
     if len(payload) > MAX_DOCUMENT_BYTES:
         return _problem(
             "DOCUMENT_TOO_LARGE", detail=f"Limit is {MAX_DOCUMENT_BYTES} bytes."
         )
     if payload.startswith(b"%PDF-"):
-        return _classify_pdf(payload)
+        return _classify_pdf(payload, pilot=pilot)
     if _looks_like_xml(payload):
         return _classify_xml(payload)
     return _problem("UNSUPPORTED_FORMAT", severity=Severity.REVIEW)
@@ -120,7 +122,7 @@ def _classify_xml(payload: bytes) -> ClassifiedDocument:
     return ClassifiedDocument(format=format, profile=profile, xml=payload)
 
 
-def _classify_pdf(payload: bytes) -> ClassifiedDocument:
+def _classify_pdf(payload: bytes, *, pilot: bool) -> ClassifiedDocument:
     try:
         with (
             BytesIO(payload) as stream,
@@ -152,12 +154,29 @@ def _classify_pdf(payload: bytes) -> ClassifiedDocument:
             if page_count == 0:
                 return _problem("MALFORMED_PDF")
 
+            if pilot and _has_active_pdf_content(reader.root_object):
+                return _problem("PDF_ACTIVE_CONTENT")
+
             structured = _invoice_attachment(reader)
             if structured is not None:
                 return structured
             if _has_hybrid_metadata(reader):
                 return _problem("MISSING_INVOICE_XML", format=DocumentFormat.ZUGFERD)
 
+            if pilot:
+                if next(_attachments(reader), None) is not None:
+                    return _problem("PDF_UNSUPPORTED_ATTACHMENT")
+                if page_count > 8:
+                    return _problem("VISUAL_PAGE_LIMIT")
+                pages = tuple(page.extract_text() for page in reader.pages)
+                if any(len(text) > 24_000 for text in pages):
+                    return _problem("VISUAL_TEXT_LIMIT")
+                format = (
+                    DocumentFormat.PLAIN_PDF
+                    if any(text.strip() for text in pages)
+                    else DocumentFormat.SCAN
+                )
+                return ClassifiedDocument(format, visual_text=pages)
             if any(page.extract_text().strip() for page in reader.pages):
                 return ClassifiedDocument(DocumentFormat.PLAIN_PDF)
             return ClassifiedDocument(DocumentFormat.SCAN)
@@ -173,6 +192,48 @@ def _classify_pdf(payload: bytes) -> ClassifiedDocument:
         NotImplementedError,
     ):
         return _problem("MALFORMED_PDF")
+
+
+def _has_active_pdf_content(root: DictionaryObject) -> bool:
+    """Inspect reachable dictionaries without decoding stream data."""
+    pending = [root]
+    references: set[tuple[int, int]] = set()
+    visited: set[int] = set()
+    forbidden = {"/AA", "/JS", "/JavaScript", "/XFA", "/RichMedia", "/Launch"}
+    active_actions = {
+        "/JavaScript",
+        "/Launch",
+        "/SubmitForm",
+        "/ImportData",
+        "/GoToR",
+        "/Rendition",
+    }
+    while pending:
+        item = pending.pop()
+        if isinstance(item, IndirectObject):
+            key = item.idnum, item.generation
+            if key in references:
+                continue
+            references.add(key)
+            item = item.get_object()
+        if not isinstance(item, DictionaryObject | ArrayObject) or id(item) in visited:
+            continue
+        visited.add(id(item))
+        if len(visited) + len(pending) > 20_000:
+            raise PdfReadError("PDF object traversal exceeded its budget.")
+        if isinstance(item, DictionaryObject):
+            if (
+                forbidden.intersection(item)
+                or str(item.get("/S", "")) in active_actions
+            ):
+                return True
+            action = item.get("/OpenAction")
+            if action is not None and not isinstance(action.get_object(), ArrayObject):
+                return True
+            pending.extend(item.values())
+        else:
+            pending.extend(item)
+    return False
 
 
 def _attachments(reader: PdfReader) -> Iterator[EmbeddedFile]:

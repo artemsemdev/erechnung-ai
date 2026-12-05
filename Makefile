@@ -4,7 +4,7 @@ UV_RUN = $(UV) run --locked
 QUALITY_PATHS = src tests scripts samples/m1/generate.py samples/m2/generate_corpus.py
 
 .PHONY: check check-invoice-data check-code test test-unit test-component test-reference \
-	test-e2e test-integration fetch-samples fetch-validators
+	test-e2e test-integration test-worker fetch-samples fetch-validators
 check: check-invoice-data
 	cd samples && shasum -a 256 -c SHA256SUMS
 
@@ -36,9 +36,12 @@ test-component:
 	$(UV_RUN) pytest -m component
 
 test-reference:
-	$(UV_RUN) pytest -m 'integration and not e2e'
+	$(UV_RUN) pytest -m 'integration and not e2e and not worker'
 
 test-e2e:
 	$(UV_RUN) pytest -m e2e
 
 test-integration: test-reference test-e2e
+
+test-worker:
+	$(UV_RUN) pytest -m worker
