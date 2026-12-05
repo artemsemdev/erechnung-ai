@@ -2,13 +2,13 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "erechnung-ai · Pilot target architecture",
+    "title": "erechnung-ai · M2 inbound and M3 outbound",
     "locale": "en",
     "output": ".local/architecture/pilot.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/artemsemdev/erechnung-ai",
-      "revision": "598e0f787dea27c9ffcf113d965867a723ece431"
+      "revision": "6d45c1a8d349b28fbb28d5af4f53997eb568723d"
     }
   },
   "layout": { "mode": "auto" },
@@ -29,8 +29,8 @@
       "sublabel": "Admit · scan · route",
       "pos": [226, 196],
       "size": [151, 62],
-      "explanation": "Hash the original bytes and assign an intake receipt. The planned M2 worker screens one file under containment before parsing and routes it by verified content.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 30, "end_line": 36 }]
+      "explanation": "Hash the original bytes and assign an intake receipt. The M2 worker screens one file under containment before parsing and routes it by verified content.",
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 227 }]
     },
     {
       "id": "intake-hold",
@@ -40,7 +40,7 @@
       "pos": [226, 347],
       "size": [151, 62],
       "explanation": "Preserve the security reason and keep held or deferred input out of rendering and inference. Authorized reprocessing returns through the current intake checks.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 46, "end_line": 56 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 502 }]
     },
     {
       "id": "structured",
@@ -50,17 +50,17 @@
       "pos": [475, 111],
       "size": [188, 62],
       "explanation": "Parse XRechnung UBL/CII and the authoritative XML embedded in ZUGFeRD. Select the corresponding validator. Keep this path deterministic, including when a structured invoice fails validation.",
-      "sources": [{ "path": "docs/architecture/README.md", "line": 14 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/worker.py", "line": 420 }]
     },
     {
       "id": "visual",
       "type": "backend",
       "label": "Visual input",
-      "sublabel": "Text first · Qwen fallback",
+      "sublabel": "Text first · manual review",
       "pos": [475, 267],
       "size": [188, 62],
-      "explanation": "Use bounded text or raster evidence and invoke the private, extraction-only model only when needed. Retain source references and reasons for abstaining.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 38, "end_line": 42 }]
+      "explanation": "Use bounded text or raster evidence. Send scans to human review by default. An optional private model can provide candidates for review.",
+      "sources": [{ "path": "src/erechnung_ai/pilot/extraction.py", "line": 144 }]
     },
     {
       "id": "review",
@@ -70,7 +70,7 @@
       "pos": [761, 196],
       "size": [164, 62],
       "explanation": "Apply business and security checks, show safe evidence to the reviewer and bind approval to the invoice revision. Active holds and stale or missing approvals block DATEV export.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 50, "end_line": 56 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/review_service.py", "line": 66 }]
     },
     {
       "id": "local-state",
@@ -80,7 +80,7 @@
       "pos": [750, 347],
       "size": [186, 62],
       "explanation": "Store the source files and hashes locally. PostgreSQL holds checkpoints to resume review and an audit record of domain decisions.",
-      "sources": [{ "path": "docs/architecture/README.md", "line": 13, "end_line": 17 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/review.py", "line": 99 }]
     },
     {
       "id": "accounting",
@@ -89,7 +89,7 @@
       "sublabel": "EXTF Buchungsstapel",
       "pos": [1036, 196],
       "size": [144, 62],
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 54 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/datev.py", "line": 201 }]
     },
     {
       "id": "erp",
@@ -104,7 +104,7 @@
       "id": "outbound",
       "type": "backend",
       "label": "Outbound issuance",
-      "sublabel": "Generate · validate · compare",
+      "sublabel": "M3 · planned",
       "pos": [470, 459],
       "size": [198, 62],
       "explanation": "Map ERP rows, generate PDF/A-3 with embedded CII, then validate the container and profile. Compare the embedded critical values to the canonical invoice before releasing the file.",
