@@ -1,0 +1,1 @@
+"""Local structured invoice intake."""
