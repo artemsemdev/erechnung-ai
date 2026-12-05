@@ -6,6 +6,7 @@ The Python contracts in [models.py](../../src/erechnung_ai/models.py) use Pydant
 - Original bytes, validation status, supported profile and business disposition are distinct. A valid document can need review or be blocked on a business rule.
 - Field evidence identifies an XML path for structured content. The contract can also hold a page number and bounding box for a later visual source.
 - JSON emits Decimal values as strings. A missing value is `null`. Stage arithmetic reconciles to cents and never writes an assumed amount back to the source.
+- A local SQLite database represents one company. Each byte hash has one original and the latest receipt. Source sightings and masked bank events are committed atomically. A changed master revision can update the decision on the same receipt and does not erase the previous bank event.
 
 Generate the schemas from a provisioned Python environment.
 

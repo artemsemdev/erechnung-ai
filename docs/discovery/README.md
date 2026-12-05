@@ -39,4 +39,4 @@ Use this matrix as the starting point for the issue #3 decision. Pin supported d
 - A link from issue #3 to the agreed scope and the first end-to-end acceptance scenario. Keep any credentials or customer documents outside the public repository.
 - A record of which findings changed scope. Aim for three to five interviews, including a decision owner. [Evidence log](field-findings.md)
 
-[Delivery scope](../scope.md) · [Acceptance plan](../acceptance.md)
+[Frozen M1 scope and open evidence](m1-scope.md) · [Delivery scope](../scope.md) · [Acceptance plan](../acceptance.md)

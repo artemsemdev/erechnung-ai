@@ -21,7 +21,7 @@ Germany's domestic B2B e-invoicing transition began in 2025. Reception and issua
 | Hand off to accounting | Propose accounts from a customer mapping and export an approved DATEV Buchungsstapel file. |
 | Issue an e-invoice | Map a bounded ERP CSV format to ZUGFeRD PDF/A-3 with embedded CII. Release the file after validation and a business-value round trip. |
 
-**Project stage.** Delivery scope, architecture decisions, contributor checks and reference fixtures are available. Application features and pilot measurements are scheduled on the roadmap.
+**Project stage.** M1 provides local structured intake with versioned JSON results, original-byte retention and supplier bank-detail checks. Visual extraction, booking export and outbound issuance are planned on the roadmap.
 
 The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD proof and original-document traceability for accounting. [De-identified discovery notes](docs/discovery/field-findings.md) · [Decision brief for German executives](docs/pilot/entscheidungsvorlage.de.md)
 
@@ -31,23 +31,28 @@ The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD p
 
 - **Deterministic processing comes first.** Structured invoices bypass inference. A local Qwen vision-language model proposes fields for difficult PDFs and scans. It returns typed values and source evidence, with support for abstention.
 - **Approval is bound to an invoice revision.** LangGraph and PostgreSQL are planned for resumable review. A booking batch requires explicit approval and records the reviewed revision and customer mapping.
-- **Supplier bank changes require independent verification.** The planned approval and export checks hold an invoice whose IBAN conflicts with verified supplier master data. [Bank-detail decision](docs/decisions/0004-supplier-bank-details.md)
+- **Supplier bank changes require independent verification.** Structured intake holds a transfer invoice whose IBAN conflicts with independently verified supplier master data. [Bank-detail decision](docs/decisions/0004-supplier-bank-details.md)
 - **Validation is format-specific.** KoSIT covers the supported XRechnung rule set. Mustang checks the ZUGFeRD profile and PDF/A container. An invalid or unavailable validation step blocks release.
 - **The deployment target is one offline-capable host.** Customer documents and audit records stay on the host. Hosted LangSmith is an optional development integration for approved reference and synthetic data.
 
 [System architecture](docs/architecture/README.md) · [Architecture decisions](docs/decisions/README.md) · [Evaluation plan](docs/evaluation.md)
 
-## Try the current repository
+## Run structured intake
 
-Clone the project and run the fixture checks with Make and `shasum`.
+Use Python 3.13 or newer, [uv](https://docs.astral.sh/uv/), Java 21 and Make. Provision the checksum-pinned tools, then submit an official KoSIT sample with the synthetic supplier master.
 
 ```sh
 git clone https://github.com/artemsemdev/erechnung-ai.git
 cd erechnung-ai
-make check
+uv sync --locked
+make fetch-validators
+uv run --locked erechnung-ai ingest samples/kosit/01.01a-INVOICE_ubl.xml \
+  --supplier-master samples/m1/supplier-master.json
 ```
 
-The check verifies the vendored KoSIT files against pinned hashes and rejects tracked files under `data/real/`. The sample guide explains how to download the FeRD hybrid reference and repeat validation with the upstream tools. [Sample and validation guide](samples/README.md)
+The command records the original bytes and decision in a company-local SQLite file under `.local/`. The output is JSON with the SHA-256 receipt, format and profile, validator and findings, normalized invoice and field evidence. The KoSIT example is accepted with a visible validator warning. The same bytes get the same receipt when submitted again.
+
+Run `make check test` for fixture, format, typing and unit checks. Run `make fetch-samples PYTHON='uv run --locked python'` and `make test-integration` for the FeRD scenario and the real KoSIT and Mustang CLI checks. [M1 verification and exit codes](docs/m1-verification.md) · [Schema](docs/architecture/intake-contract.md)
 
 ## Contributing
 
