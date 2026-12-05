@@ -23,6 +23,8 @@ Germany's domestic B2B e-invoicing transition began in 2025. Reception and issua
 
 **Project stage.** M1 provides local structured intake with versioned JSON results, original-byte retention and supplier bank-detail checks. Visual extraction, booking export and outbound issuance are planned on the roadmap.
 
+Follow the eleven M1 issues through their branches, integration PRs and acceptance run. [M1 delivery history](docs/m1-delivery-history.md)
+
 The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD proof and original-document traceability for accounting. [De-identified discovery notes](docs/discovery/field-findings.md) · [Decision brief for German executives](docs/pilot/entscheidungsvorlage.de.md)
 
 ## Design
