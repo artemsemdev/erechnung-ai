@@ -29,13 +29,13 @@ The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD p
 
 ## Design
 
-[![Pilot target architecture. Supplier files take the structured or visual route before approval and DATEV export. ERP data goes through generation and validation before ZUGFeRD release. Both paths run on a company-managed host.](docs/architecture/pilot.svg)](docs/architecture/README.md)
+[![Pilot target architecture. Screened intake routes supplier files to structured or visual processing, or places them on hold. Human approval gates the DATEV handoff. The separate outbound path validates ZUGFeRD before release.](docs/architecture/pilot.svg)](docs/architecture/README.md)
 
 - **Deterministic processing comes first.** Structured invoices bypass inference. A local Qwen vision-language model proposes fields for difficult PDFs and scans. It returns typed values and source evidence, with support for abstention.
 - **Approval is bound to an invoice revision.** LangGraph and PostgreSQL are planned for resumable review. A booking batch requires explicit approval and records the reviewed revision and customer mapping.
 - **Supplier bank changes require independent verification.** Structured intake holds a transfer invoice whose IBAN conflicts with independently verified supplier master data. [Bank-detail decision](docs/decisions/0004-supplier-bank-details.md)
 - **Validation is format-specific.** KoSIT covers the supported XRechnung rule set. Mustang checks the ZUGFeRD profile and PDF/A container. An invalid or unavailable validation step blocks release.
-- **The M2 design treats supplier files as untrusted.** It calls for isolated screening and parsing before visual extraction, an extraction-only model, and security holds enforced at review and export. [ADR 0006 and verification matrix](docs/decisions/0006-untrusted-invoice-processing.md)
+- **The M2 design treats supplier files as untrusted.** It calls for isolated screening and parsing before visual extraction, an extraction-only model, and security holds enforced at review and export. [M2 trust boundaries](docs/architecture/README.md#incoming-document-security-m2) · [Verification matrix](docs/decisions/0006-untrusted-invoice-processing.md#threats-and-verification)
 - **The deployment target is one offline-capable host.** Customer documents and audit records stay on the host. Hosted LangSmith is an optional development integration for approved reference and synthetic data.
 
 [System architecture](docs/architecture/README.md) · [Architecture decisions](docs/decisions/README.md) · [Evaluation plan](docs/evaluation.md)
