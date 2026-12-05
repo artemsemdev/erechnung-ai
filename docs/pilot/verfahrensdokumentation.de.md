@@ -14,6 +14,7 @@
 | Kontrolle | Zuständige Rolle | Nachweis und Ort |
 | --- | --- | --- |
 | Vollständiger Eingang und Zuordnung zum Original | [ ] | [Eingangsprotokoll, Prüfergebnis, Zuordnung zur Buchungszeile] |
+| Dateiprüfung und Behandlung gesperrter Belege | [ ] | [Prüfstatus, Sperrgrund, Signaturstand, Quarantäneort, Zugriff und protokollierte erneute Prüfung] |
 | Freigabe und geänderte Bankverbindung | [ ] | [Freigabeprotokoll, Stammdatenversion, Nachweis der unabhängigen Prüfung] |
 | Export und Abgleich mit der Kanzlei | [ ] | [Buchungsstapel, Referenzen, Ergebnis der Abstimmung] |
 | Wiederherstellung und Zugriff für eine Prüfung | [ ] | [Testdatum, wiederhergestellte Version, Nachweis der Lesbarkeit] |

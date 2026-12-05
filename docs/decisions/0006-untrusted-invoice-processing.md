@@ -10,22 +10,7 @@ M1 already limits input size, page trees, PDF streams and attachments, rejects u
 
 ## Decision
 
-```mermaid
-flowchart LR
-    Input[Supplier document] --> Admission[Bounded admission]
-    Admission --> Screening[Isolated malware screening]
-    Screening --> Parsing[Isolated parsing and format routing]
-    Parsing --> Structured[Structured validation and fields]
-    Parsing --> Visual[Bounded rendering and OCR]
-    Visual -->|Evidence sufficient| Policy[Domain checks and approval policy]
-    Visual -->|Fallback needed| Extraction[Local visual model]
-    Structured --> Policy
-    Extraction --> Policy
-    Policy --> Export[Approved revision eligible for export]
-    Screening --> Hold[Quarantine or defer with reason]
-    Parsing --> Hold
-    Policy --> Hold
-```
+[View the planned M2 trust boundaries](../architecture/README.md#incoming-document-security-m2) for the path from the incoming file through isolated screening to review and export.
 
 ### Before full parsing, rendering or OCR
 

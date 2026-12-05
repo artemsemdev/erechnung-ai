@@ -4,9 +4,15 @@
 
 ## Context and trust boundaries
 
-![Pilot target architecture showing the offline-capable host boundary, the inbound approval gate and the outbound validation gate.](pilot.svg)
+![Pilot target architecture with screened intake, an intake hold path, human approval before DATEV, and outbound ZUGFeRD validation.](pilot.svg)
 
-One application owns the domain contracts and status transitions. Validators and the inference runtime have bounded interfaces. They work from bytes or local references, and their outputs are interpreted by policy code. The database and review interface provide the audit context. M2 plans to admit supplier bytes through a restricted intake boundary, screen and parse them in isolated workers, and pass approved derivatives to the local extraction runtime. [Untrusted invoice decision](../decisions/0006-untrusted-invoice-processing.md)
+One application owns the domain contracts and status transitions. Validators and the inference runtime have bounded interfaces. The database and review interface provide the audit context.
+
+## Incoming document security (M2)
+
+![Planned M2 trust boundaries. Bounded admission retains the original locally. The unprivileged worker scans before parsing, can quarantine or defer, and passes visual evidence through a private extraction runtime and a candidate validator. Human approval gates export.](invoice-security.svg)
+
+The scanner and document workers take one bounded file and have no network egress. A file on intake hold cannot reach rendering, OCR or inference. Supported validated XML takes the deterministic path to review. The visual lane provides bounded text or raster evidence to the private model only when fallback is needed. The model's output goes through schema and provenance checks. An active hold or a stale approval blocks export. [ADR 0006](../decisions/0006-untrusted-invoice-processing.md) · [M2 sequence](../../ROADMAP.md#security-work-in-m2) · [German operator guide](../pilot/betrieb-und-einfuehrung.de.md#störung-und-wiederanlauf)
 
 ## Processing paths
 
@@ -33,18 +39,22 @@ One application owns the domain contracts and status transitions. Validators and
 
 Compare ERP column maps, exception rules, user roles and connector maintenance across three actual customer deployments. Move recurring mapping differences into versioned configuration with fixture-based validation. Extract a connector interface once two supported integrations need the same lifecycle and error contract. A read-only MCP interface is a candidate if multiple deployments need authorized invoice-status queries. Customer-specific tax and approval policy stays explicit at each installation. [Follow-on integrations #23](https://github.com/artemsemdev/erechnung-ai/issues/23)
 
-## Update the diagram
+## Update the diagrams
 
-Edit the [Archify source](pilot.architecture.json). From the repository root, render and validate it with Node.js 18+, Chrome or Chromium, and the pinned [Archify v3.3.4 release](https://github.com/tt-a1i/archify/releases/tag/v3.3.4). The example uses GitHub CLI and `unzip` to fetch and unpack the renderer.
+Edit the Archify JSON for the [overview](pilot.architecture.json) or [trust boundaries](invoice-security.architecture.json). From the repository root, render and validate both with Node.js 18+, Chrome or Chromium, and the pinned [Archify v3.3.4 release](https://github.com/tt-a1i/archify/releases/tag/v3.3.4). Keep the source ranges pinned to the revision they describe.
 
 ```sh
 archify_tmp="$(mktemp -d)"
 gh release download v3.3.4 --repo tt-a1i/archify --pattern archify.zip --dir "$archify_tmp"
 unzip -q "$archify_tmp/archify.zip" -d "$archify_tmp"
-ARCHIFY_UPDATE_CHECK_DISABLED=1 node "$archify_tmp/archify/bin/archify.mjs" finalize architecture \
-  docs/architecture/pilot.architecture.json "$archify_tmp/pilot.html" --quality showcase
-node "$archify_tmp/archify/bin/export-svg.mjs" "$archify_tmp/pilot.html" "$archify_tmp/pilot.svg" light
-cp "$archify_tmp/pilot.svg" docs/architecture/pilot.svg
+for diagram in pilot invoice-security; do
+  ARCHIFY_UPDATE_CHECK_DISABLED=1 node "$archify_tmp/archify/bin/archify.mjs" finalize architecture \
+    "docs/architecture/$diagram.architecture.json" "$archify_tmp/$diagram.html" \
+    --quality showcase --repo-root "$PWD" &&
+  node "$archify_tmp/archify/bin/export-svg.mjs" \
+    "$archify_tmp/$diagram.html" "$archify_tmp/$diagram.svg" light &&
+  sed -E 's/[[:blank:]]+$//' "$archify_tmp/$diagram.svg" > "docs/architecture/$diagram.svg"
+done
 ```
 
-Open `pilot.html` from the temporary directory to inspect components and trace connections interactively. Commit the JSON and SVG together after reviewing the rendered diagram at README width.
+Open the HTML files in the temporary directory to inspect components, sources and routes interactively. Commit each changed JSON and SVG together after reviewing the diagram at README width.
