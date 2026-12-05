@@ -4,7 +4,7 @@
 
 [![Repository checks](https://github.com/artemsemdev/erechnung-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/artemsemdev/erechnung-ai/actions/workflows/ci.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Delivery scope](docs/scope.md) · [Roadmap](ROADMAP.md) · [GitHub Project](https://github.com/users/artemsemdev/projects/4) · [Reference invoices](samples/README.md)
+[Delivery scope](docs/scope.md) · [Roadmap](ROADMAP.md) · [Delivery board](https://github.com/users/artemsemdev/projects/4/views/3) · [Reference invoices](samples/README.md)
 
 ## Why it exists
 

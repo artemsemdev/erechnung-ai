@@ -2,7 +2,7 @@
 
 **Decision to support.** Can a German mid-sized business reduce manual invoice entry on one company-managed host while preserving review evidence and an explicit accounting approval?
 
-**Pilot scenario.** A small accounts payable team receives supplier invoices across structured and visual formats. A controller needs to see which invoices require action and why. A tax adviser receives a file for DATEV. One IT operator maintains the host. The scenario starts from stated assumptions. Interview notes, measurements and DATEV test-import evidence must carry their source and date. [Discovery issue](https://github.com/artemsemdev/erechnung-ai/issues/3)
+**Pilot scenario.** A small accounts payable team receives supplier invoices across structured and visual formats. A controller needs to see which invoices require action and why. A tax adviser receives a file for DATEV. One IT operator maintains the host. The scenario starts from stated assumptions. Interview notes, measurements and DATEV test-import evidence must carry their source and date. [Discovery brief](discovery/README.md) · [Discovery issue](https://github.com/artemsemdev/erechnung-ai/issues/3)
 
 ## What ships
 
@@ -10,8 +10,9 @@
 | --- | --- | --- |
 | M0 · Project foundation | Public repository and roadmap, planning board, architecture decisions, starter CI, pinned reference invoices and a repeatable validator check. | An independent reader can find the delivery order, run fixture checks and reproduce the reference validation. |
 | M1 · Structured intake | Local upload or drop folder, preserved and hashed originals, XRechnung UBL 2.1 and CII intake, ZUGFeRD EN16931 hybrid intake, normalized invoice data and explainable validation status. | A fresh run reads both XML syntaxes and the hybrid fixture without an inference service. Corrupted structured input and failed validators produce an explicit blocked outcome. Repeated intake creates one document record. |
-| M2 · Reviewable AP pilot | Text-layer extraction and local Qwen fallback for scans, field evidence, correction UI, durable approval, rules-based draft booking and DATEV EXTF Buchungsstapel export. A frozen evaluation set and regression report accompany the pilot. | A reviewer corrects and approves a flagged invoice after restarting the service. Missing evidence remains visible. Unapproved or stale revisions cannot export. File-format tests pass and actual DATEV import status is backed by a test environment or supervised import. |
-| M3 · Outbound and handover | ERP CSV mapping, validated ZUGFeRD PDF/A-3 output, offline single-host bundle, backup/restore runbook, release artifacts and a short public case walkthrough. | The supported outbound corpus passes profile and container validation and business-value round-trip checks. The demo runs after disconnecting egress, and a restore drill recovers original documents and pending review. A published pilot report gives counts, failures and a go/no-go decision. |
+| M2 · Reviewable AP pilot | Text-layer extraction and local Qwen fallback for scans, field evidence, correction UI, durable approval, rules-based draft booking and DATEV EXTF Buchungsstapel export. A frozen evaluation set and regression report accompany the pilot. | A reviewer corrects and approves a flagged invoice after restarting the service. Missing evidence remains visible. Unapproved or stale revisions cannot export. A synthetic batch matches the pinned file contract and expected rows. |
+| M3 · Outbound and handover | ERP CSV mapping, validated ZUGFeRD PDF/A-3 output, offline single-host bundle, backup/restore runbook, release artifacts and a short public case walkthrough. | The supported outbound corpus passes profile and container validation and business-value round-trip checks. The demo runs after disconnecting egress, and a restore drill recovers original documents and pending review. The report records counts, failures, the portfolio release decision and the current customer pilot status. |
+| M4 · Customer pilot qualification | Reconciled test import in a named DATEV environment after an EXTF fixture is available. | An authorized operator provides a versioned test result with row counts, accounts, tax keys, amounts and any importer warnings reconciled against the fixture. The real customer pilot remains pending while this evidence is outstanding. |
 
 ## Business scope
 
@@ -28,7 +29,7 @@
 
 1. Import an official XRechnung invoice. Show its validation status, original hash and field references. Repeat the import and observe that it resolves to the same record.
 2. Import a scan with an ambiguous field. Open the source region, correct the value, restart while review is pending, then approve and inspect the resulting audit event.
-3. Generate an EXTF batch for the approved revision. Demonstrate that a stale approval or a second request produces no duplicate booking row. Show the recorded result of the separate DATEV import trial.
+3. Generate an EXTF batch for the approved revision. Demonstrate that a stale approval or a second request produces no duplicate booking row. Report the separate DATEV import trial as verified, failed or pending.
 4. Generate a hybrid invoice from synthetic ERP rows. Inspect its PDF, embedded XML and validation output. Submit invalid input and confirm that the generator withholds the file.
 5. Replay the flow on the documented host with egress disabled after provisioning. Recover a pending invoice from backup and show the measured scorecard and remaining limitations.
 
@@ -39,7 +40,7 @@ The handover includes the demo input set, setup and recovery instructions, a ver
 | Decision | Owner or evidence needed | Fallback if evidence is missing |
 | --- | --- | --- |
 | Representative invoice mix and human effort baseline | AP reviewer and controller | Label the rehearsal as simulated and publish fixture coverage. |
-| Booking mappings and actual DATEV import | Tax adviser or authorized DATEV test operator | Publish file-format verification and leave importer acceptance open. |
+| Booking mappings and actual DATEV import | Tax adviser or authorized DATEV test operator | Publish file-contract evidence and leave importer qualification and customer pilot readiness pending. |
 | Supported model configuration and hardware budget | IT operator and benchmark evidence | Ship the structured workflow on CPU and document visual-path constraints. |
 | ZUGFeRD 2.6.0 support | Matching release rules and a wider positive/negative compatibility matrix | Keep the 2.5.2 reference baseline and report newer smoke cases separately. |
 
@@ -50,4 +51,4 @@ The handover includes the demo input set, setup and recovery instructions, a ver
 - Keep process decisions in the domain record. A graph checkpoint supports resume; the audit event records who acted, when, on which revision and with what result.
 - Track metrics per document lane and record their denominators. An invoice can need zero corrections and still require accounting approval. [Evaluation plan](evaluation.md)
 
-[Milestones](https://github.com/artemsemdev/erechnung-ai/milestones) · [Sequenced work](../ROADMAP.md) · [GitHub Project](https://github.com/users/artemsemdev/projects/4)
+[Acceptance plan](acceptance.md) · [Sequenced work](../ROADMAP.md) · [Delivery by phase](https://github.com/users/artemsemdev/projects/4/views/3)

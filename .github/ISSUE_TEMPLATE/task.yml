@@ -11,14 +11,14 @@ body:
   - type: textarea
     id: scope
     attributes:
-      label: Scope and prerequisites
-      description: Describe the work and link any prerequisite issues.
+      label: Deliverable, scope and prerequisites
+      description: Name the artifact, scope limits, milestone and any issues that must finish first.
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
       label: Acceptance criteria
-      description: List the observable results and the evidence to attach.
+      description: List the scenario, expected result and evidence to attach for each criterion.
     validations:
       required: true
