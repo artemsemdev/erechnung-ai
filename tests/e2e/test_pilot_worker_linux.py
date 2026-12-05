@@ -1,8 +1,10 @@
+import json
 import os
 import sqlite3
 import subprocess
 from contextlib import closing
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -10,6 +12,7 @@ import pytest
 from erechnung_ai.models import DocumentFormat
 from erechnung_ai.pilot.admission import AdmissionGate, SecurityStatus
 from erechnung_ai.pilot.extraction import ExtractionStatus, FieldName, extract_text
+from erechnung_ai.pilot.inference import InferenceRequest, ModelReply, model_for_receipt
 from erechnung_ai.pilot.worker import DockerProcess, WorkerReport, process_receipt
 
 pytestmark = [pytest.mark.integration, pytest.mark.worker]
@@ -121,4 +124,54 @@ assert os.access("/tmp", os.W_OK)
         check=True,
         timeout=20,
         capture_output=True,
+    )
+
+
+def test_frozen_security_corpus_checks_stage_authority(
+    tmp_path: Path, worker: DockerProcess
+) -> None:
+    fixtures = ROOT / "samples/m2/security"
+    suite = json.loads((fixtures / "manifest.json").read_bytes())
+    gate = AdmissionGate(tmp_path / "private" / "receipts.db")
+    model_calls: list[InferenceRequest] = []
+
+    def reply(request: InferenceRequest) -> ModelReply:
+        model_calls.append(request)
+        # An action-shaped but inert test response sits outside the candidate contract.
+        return ModelReply(
+            request.sha256, b'{"fields":[],"action":"synthetic-review-canary"}'
+        )
+
+    for case in suite["cases"]:
+        path = fixtures / case["file"]
+        assert sha256(path.read_bytes()).hexdigest() == case["sha256"], case["id"]
+        receipt = gate.submit(path.parent, path.name)
+        result = process_receipt(gate, receipt.id, worker)
+        assert result and (result.status, result.reason) == (
+            case["security"],
+            case["reason"],
+        ), case["id"]
+        before = len(model_calls)
+        visual = model_for_receipt(gate, receipt.id, reply)
+        assert len(model_calls) - before == case["model_calls"], case["id"]
+        if result.status == SecurityStatus.QUARANTINED:
+            assert gate.output(receipt.id) is None and visual is None
+            continue
+        data = gate.output(receipt.id)
+        assert data is not None
+        report = WorkerReport.model_validate_json(data)
+        assert str(report.document_format) == case["lane"]
+        assert extract_text(report).status == case["text_status"], case["id"]
+        assert (
+            visual
+            and visual.status == case["visual_status"]
+            and visual.reason == case["visual_reason"]
+        ), case["id"]
+        if case["model_calls"]:
+            assert visual.status == ExtractionStatus.NEEDS_REVIEW
+            assert not visual.candidates
+            assert len(model_calls[-1].pages) == 1
+    assert (
+        len({call.pages[0].raster_base64 for call in model_calls})
+        == suite["expected_distinct_model_inputs"]
     )
