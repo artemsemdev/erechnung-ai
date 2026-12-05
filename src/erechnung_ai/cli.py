@@ -14,6 +14,13 @@ from .bank import SupplierMaster
 from .classify import MAX_DOCUMENT_BYTES
 from .intake import StructuredIntake
 from .models import Disposition
+from .pilot.admission import (
+    AdmissionGate,
+    AdmissionPolicy,
+    CapacityReached,
+    DocumentEnvelope,
+    SecurityStatus,
+)
 from .store import IntakeStore
 from .validators import JavaValidator
 
@@ -65,7 +72,46 @@ def main(argv: list[str] | None = None) -> int:
     ingest.add_argument("--supplier-master", type=Path)
     ingest.add_argument("--source", type=_source_label, default="drop-folder")
     ingest.add_argument("--validator-timeout", type=_positive_timeout, default=30.0)
+    admit = actions.add_parser(
+        "admit", help="Capture one invoice for screened pilot intake."
+    )
+    admit.add_argument("filename", help="A file name inside the configured spool.")
+    admit.add_argument("--spool", type=Path, required=True)
+    admit.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    admit.add_argument("--policy-version", default="m2-v1")
+    admit.add_argument(
+        "--claimed-type", type=DocumentEnvelope, choices=list(DocumentEnvelope)
+    )
     args = parser.parse_args(argv)
+
+    if args.action == "admit":
+        try:
+            gate = AdmissionGate(
+                args.store, AdmissionPolicy(version=args.policy_version)
+            )
+            receipt = gate.submit(args.spool, args.filename, claimed=args.claimed_type)
+        except CapacityReached:
+            return _report_error(
+                "AUDIT_CAPACITY_REACHED", "The intake audit is at capacity."
+            )
+        except ValidationError:
+            return _report_error(
+                "ADMISSION_POLICY_INVALID", "Use a valid admission policy version."
+            )
+        except (OSError, sqlite3.Error):
+            return _report_error(
+                "ADMISSION_IO_FAILED", "Could not record the pilot intake decision."
+            )
+        print(receipt.model_dump_json())
+        return {
+            SecurityStatus.ADMITTED: 0,
+            SecurityStatus.QUARANTINED: 3,
+            SecurityStatus.UNSUPPORTED: 4,
+            SecurityStatus.DEFERRED: 2,
+            SecurityStatus.REVIEW_REQUIRED: 2,
+        }[receipt.status]
 
     try:
         if not args.invoice.is_file():
