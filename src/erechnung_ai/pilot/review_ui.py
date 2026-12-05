@@ -22,6 +22,7 @@ from ..bank import SupplierMaster
 from ..models import Contract
 from .admission import AdmissionGate, Operator, SecurityStage, SecurityStatus, StaleWork
 from .booking import BookingMapping, BookingOverride, propose_booking
+from .datev import DatevArtifact, DatevProfile, DatevRepository
 from .inference import InferenceRequest, ModelReply
 from .review import (
     ReviewConflict,
@@ -77,6 +78,7 @@ class ReviewConfig:
     mapping: BookingMapping
     supplier_master: Callable[[], SupplierMaster | None]
     inference: Callable[[InferenceRequest], ModelReply] | None = None
+    datev: DatevProfile | None = None
 
 
 def _page(
@@ -139,6 +141,9 @@ def create_app(
             "The review app requires provisioned local identities and a signing key."
         )
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    datev = DatevRepository(repository)
+    if config.datev is not None:
+        datev.setup()
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
     def identity(
@@ -279,6 +284,7 @@ def create_app(
         result = WorkerReport.model_validate_json(output)
         notice = ""
         approved_button = ""
+        download_button = ""
         try:
             with approval_guard(
                 gate, record, config.mapping, config.supplier_master(), date.today()
@@ -292,6 +298,14 @@ def create_app(
                     )
         except GuardDenied as error:
             notice = f'<p class="hint">{escape(reason_text(str(error)))} <code>{escape(str(error))}</code></p>'
+        else:
+            if record.status == ReviewStatus.APPROVED and config.datev is not None:
+                download_button = form(
+                    f"/belege/{receipt_id}/datev",
+                    issued(operator, receipt_id, record.revision, "datev"),
+                    record.revision,
+                    '<button accesskey="d">DATEV-Stapel herunterladen</button>',
+                )
         save = form(
             f"/belege/{receipt_id}/speichern",
             issued(operator, receipt_id, record.revision, "speichern"),
@@ -335,7 +349,7 @@ def create_app(
             f'<h1 class="break">{escape(title)}</h1><p>{describe(record)}</p>{notice}'
             f'<div class="grid"><div class="stack"><section class="pane"><h2>Rechnungsdaten</h2>{save}</section>'
             f'<section class="pane"><h2>Buchungsvorschlag</h2>{suggestion}'
-            f'{f"<ul>{pending_notes}</ul>" if pending_notes else ""}<div class="actions">{approved_button}{reject}</div></section></div>'
+            f'{f"<ul>{pending_notes}</ul>" if pending_notes else ""}<div class="actions">{approved_button}{reject}{download_button}</div></section></div>'
             f'<section class="pane stack"><h2>Sichere Vorschau</h2>{preview}</section></div>',
             user=operator.identifier,
         )
@@ -354,7 +368,7 @@ def create_app(
 
     def write_action(
         receipt_id: str, operation: str, operator: Operator, fields: dict[str, str]
-    ) -> None:
+    ) -> DatevArtifact | None:
         epoch_name = "generation" if operation in {"start", "erneut"} else "revision"
         epoch_text = fields.get(epoch_name, "")
         supplied = fields.get("csrf", "")
@@ -380,14 +394,26 @@ def create_app(
         ):
             raise HTTPException(403, "REQUEST_INVALID")
         try:
+            if operation == "datev":
+                if config.datev is None:
+                    raise HTTPException(404, "ACTION_UNKNOWN")
+                return datev.download(
+                    gate,
+                    receipt_id,
+                    epoch,
+                    operator,
+                    config.datev,
+                    config.mapping,
+                    config.supplier_master,
+                )
             if operation == "erneut":
                 gate.reprocess(receipt_id, epoch, operator)
-                return
+                return None
             if operation == "start":
                 open_review(
                     gate, repository, graph, receipt_id, epoch, config.inference
                 )
-                return
+                return None
             record = read_review(receipt_id)
             if operation == "freigeben":
                 if record.revision != epoch:
@@ -441,6 +467,7 @@ def create_app(
             raise HTTPException(409, "SECURITY_REVISION_CHANGED") from error
         except (KeyError, ValueError) as error:
             raise HTTPException(422, "INVALID_REVIEW_VALUES") from error
+        return None
 
     @app.post("/belege/{receipt_id}/{operation}")
     async def action(
@@ -448,13 +475,30 @@ def create_app(
         operation: str,
         request: Request,
         operator: Annotated[Operator, Depends(identity)],
-    ) -> RedirectResponse:
-        if operation not in {"start", "speichern", "freigeben", "ablehnen", "erneut"}:
+    ) -> Response:
+        if operation not in {
+            "start",
+            "speichern",
+            "freigeben",
+            "ablehnen",
+            "erneut",
+            "datev",
+        }:
             raise HTTPException(404, "ACTION_UNKNOWN")
         if operator.role != ("security" if operation == "erneut" else "reviewer"):
             raise HTTPException(403, "ROLE_REQUIRED")
         fields = await _form(request)
-        await run_in_threadpool(write_action, receipt_id, operation, operator, fields)
+        artifact = await run_in_threadpool(
+            write_action, receipt_id, operation, operator, fields
+        )
+        if artifact is not None:
+            return Response(
+                artifact.content,
+                media_type="application/octet-stream",
+                headers={
+                    "Content-Disposition": f'attachment; filename="{artifact.filename}"'
+                },
+            )
         return RedirectResponse(f"/belege/{receipt_id}", status_code=303)
 
     return app

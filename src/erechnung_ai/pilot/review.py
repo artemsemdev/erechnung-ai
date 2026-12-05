@@ -79,7 +79,7 @@ class ReviewRecord(ReviewDraft):
 
 
 class ReviewEvent(Contract):
-    action: Literal["open", "edit", "approve", "reject"]
+    action: Literal["open", "edit", "approve", "reject", "export"]
     actor: str
     revision: int
     reason: str | None
@@ -169,6 +169,23 @@ class ReviewRepository:
     def get(self, receipt_id: str) -> ReviewRecord:
         with self.transaction() as db:
             return self._get(db, receipt_id)
+
+    def locked_record(
+        self, db: psycopg.Connection[DictRow], receipt_id: str
+    ) -> ReviewRecord:
+        return self._get(db, receipt_id, lock=True)
+
+    def log_export(
+        self,
+        db: psycopg.Connection[DictRow],
+        record: ReviewRecord,
+        actor: str,
+        digest: str,
+        mapping_revision: str,
+    ) -> None:
+        self._event(
+            db, record, "__datev_export__", digest, "export", actor, mapping_revision
+        )
 
     def events(self, receipt_id: str) -> tuple[ReviewEvent, ...]:
         with self.transaction() as db:
