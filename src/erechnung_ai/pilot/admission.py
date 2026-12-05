@@ -312,6 +312,13 @@ class AdmissionGate:
             ).fetchone()
         return Receipt.model_validate(dict(data)) if data is not None else None
 
+    def receipts(self) -> tuple[Receipt, ...]:
+        with self._connection() as db:
+            data = db.execute(
+                f"SELECT {_RECEIPT_COLUMNS} FROM pilot_admissions ORDER BY rowid DESC LIMIT 200"
+            ).fetchall()
+        return tuple(Receipt.model_validate(dict(row)) for row in data)
+
     def output(self, receipt_id: str) -> bytes | None:
         with self._connection() as db:
             data = db.execute(

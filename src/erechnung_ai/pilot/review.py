@@ -118,13 +118,29 @@ class ReviewRepository:
                 (initial.receipt_id, Jsonb(initial.model_dump(mode="json"))),
             ).fetchone()
             if inserted is None:
-                saved = self._get(db, initial.receipt_id)
+                saved = self._get(db, initial.receipt_id, lock=True)
                 if (
                     saved.sha256 != initial.sha256
-                    or saved.security_generation != initial.security_generation
+                    or saved.security_generation > initial.security_generation
                 ):
                     raise ReviewConflict("SOURCE_REVISION_CHANGED")
-                return saved
+                if saved.security_generation == initial.security_generation:
+                    return saved
+                restarted = initial.model_copy(update={"revision": saved.revision + 1})
+                db.execute(
+                    "UPDATE invoice_review SET record = %s WHERE receipt_id = %s",
+                    (Jsonb(restarted.model_dump(mode="json")), initial.receipt_id),
+                )
+                self._event(
+                    db,
+                    restarted,
+                    f"__reopen__{initial.security_generation}",
+                    _fingerprint(draft.model_dump(mode="json")),
+                    "open",
+                    "system",
+                    "SECURITY_REPROCESS",
+                )
+                return restarted
             self._event(
                 db,
                 initial,
