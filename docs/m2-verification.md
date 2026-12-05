@@ -31,3 +31,9 @@ ERECHNUNG_WORKER_IMAGE="$(cat "$scanner_dir/worker.id")" make test-worker
 ```
 
 The test snapshot contains one harmless synthetic signature. Its image is for the public verification suite. `erechnung-ai process` requires a site-approved signature snapshot. The build passes a read-only `scanner` context with the ClamAV database files and a `snapshot.json` containing `revision`, `updated_at` in Unix seconds, `synthetic: false`, and `files` mapping each database filename to its SHA-256. Provision and authenticate the scanner database before the site accepts supplier files. Missing, stale or mismatched signatures defer processing.
+
+## Durable review
+
+`make test-reviewdb` uses a dedicated PostgreSQL test database from `ERECHNUNG_REVIEW_TEST_DSN`. It exercises a real LangGraph interrupt and checkpoint resume and PostgreSQL transactions, including restart, concurrent reviewers, stale revisions, replay and an injected event failure after the record update.
+
+Review records and append-only application events are the authoritative state. The LangGraph thread for a specific receipt and revision contains only identifiers and the decision. Replaying a checkpoint performs no booking or approval side effect. Production backup covers both the domain tables and the checkpointer tables. Keep checkpoints through pending review and the site's recovery window. Apply the documented retention policy during deployment. [Recovery rehearsal #27](https://github.com/artemsemdev/erechnung-ai/issues/27)

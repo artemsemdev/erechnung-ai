@@ -13,6 +13,13 @@ dependencies = [
 [project.scripts]
 erechnung-ai = "erechnung_ai.cli:main"
 
+[project.optional-dependencies]
+review = [
+    "langgraph>=1,<2",
+    "langgraph-checkpoint-postgres>=3,<4",
+    "psycopg[binary]>=3.2,<4",
+]
+
 [dependency-groups]
 dev = [
   "mypy>=1.15,<3",
@@ -49,4 +56,5 @@ markers = [
   "integration: external reference fixtures and pinned invoice validator checks",
   "e2e: runs the installed CLI in a separate process",
   "worker: runs the provisioned restricted Linux container profile",
+  "reviewdb: exercises the actual PostgreSQL review store and LangGraph checkpointer",
 ]
