@@ -2,13 +2,13 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "erechnung-ai · Inbound security · planned M2",
+    "title": "erechnung-ai · Inbound security · M2",
     "locale": "en",
     "output": ".local/architecture/invoice-security.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/artemsemdev/erechnung-ai",
-      "revision": "598e0f787dea27c9ffcf113d965867a723ece431"
+      "revision": "6d45c1a8d349b28fbb28d5af4f53997eb568723d"
     }
   },
   "layout": { "mode": "auto" },
@@ -30,7 +30,7 @@
       "pos": [244, 105],
       "size": [172, 62],
       "explanation": "Accept supported envelopes and hand a single bounded file to the worker. Create a receipt only for a complete captured original.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 32, "end_line": 33 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 227 }]
     },
     {
       "id": "originals",
@@ -39,7 +39,7 @@
       "sublabel": "Bytes · SHA-256",
       "pos": [232, 260],
       "size": [196, 62],
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 32 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 256 }]
     },
     {
       "id": "screening",
@@ -58,7 +58,7 @@
       "pos": [802, 105],
       "size": [204, 62],
       "explanation": "Parse and validate structured invoices deterministically. Render or OCR visual input within resource ceilings and return controlled derivatives with provenance.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 33, "end_line": 36 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/worker.py", "line": 420 }]
     },
     {
       "id": "intake-hold",
@@ -68,7 +68,7 @@
       "pos": [505, 260],
       "size": [183, 62],
       "explanation": "Quarantine material that merits a security hold. Defer when a dependency is unavailable, including stale scanner signatures. Reprocessing is an explicit operator action through the intake checks.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 46, "end_line": 56 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 502 }]
     },
     {
       "id": "derivatives",
@@ -77,17 +77,17 @@
       "sublabel": "Bounded raster or text",
       "pos": [802, 260],
       "size": [204, 62],
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 34 }, { "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 40 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/extraction.py", "line": 144 }]
     },
     {
       "id": "local-model",
       "type": "backend",
       "label": "Local visual model",
-      "sublabel": "One invoice · no tools",
+      "sublabel": "Optional · no tools",
       "pos": [493, 435],
       "size": [204, 62],
       "explanation": "Read only the admitted derivative from the private inference transport. Propose field candidates and evidence within a versioned schema. The runtime has no access to other invoices, external network or financial actions.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 38, "end_line": 42 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/inference.py", "line": 175 }]
     },
     {
       "id": "schema-check",
@@ -97,7 +97,7 @@
       "pos": [802, 435],
       "size": [204, 62],
       "explanation": "Check the schema and field evidence, including the current file, page and region. Route invalid or ambiguous output to review.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 42 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/inference.py", "line": 93 }]
     },
     {
       "id": "approval",
@@ -107,7 +107,7 @@
       "pos": [802, 568],
       "size": [204, 62],
       "explanation": "Keep the server-side business and security checks authoritative. A held invoice cannot be approved or exported. An authorized approval applies to a specific invoice revision.",
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 50, "end_line": 56 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/security.py", "line": 55 }]
     },
     {
       "id": "booking-export",
@@ -116,7 +116,7 @@
       "sublabel": "Approved EXTF",
       "pos": [822, 720],
       "size": [164, 62],
-      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 54 }]
+      "sources": [{ "path": "src/erechnung_ai/pilot/datev.py", "line": 201 }]
     }
   ],
   "boundaries": [
@@ -133,10 +133,10 @@
     { "id": "hold-processing", "from": "processing", "to": "intake-hold", "label": "Unsafe or limited", "variant": "security" },
     { "id": "structured-result", "from": "processing", "to": "approval", "label": "Validated XML fields", "fromSide": "right", "toSide": "right" },
     { "id": "visual-result", "from": "processing", "to": "derivatives", "label": "Visual lane" },
-    { "id": "visual-fallback", "from": "derivatives", "to": "local-model", "label": "If text is insufficient" },
-    { "id": "text-candidates", "from": "derivatives", "to": "schema-check", "label": "Text candidates" },
+    { "id": "visual-fallback", "from": "derivatives", "to": "local-model", "label": "Opt-in fallback" },
+    { "id": "text-candidates", "from": "derivatives", "to": "schema-check", "label": "Text or raster evidence" },
     { "id": "model-candidates", "from": "local-model", "to": "schema-check", "label": "Candidate JSON" },
-    { "id": "review-candidates", "from": "schema-check", "to": "approval", "label": "Fields with evidence" },
+    { "id": "review-candidates", "from": "schema-check", "to": "approval", "label": "Evidence and review flags" },
     { "id": "controlled-export", "from": "approval", "to": "booking-export", "label": "Current, clear approval", "variant": "emphasis" }
   ]
 }

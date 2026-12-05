@@ -1,6 +1,6 @@
 # System architecture
 
-**Status.** Target design for the pilot. M1 delivers the local structured intake path. Visual extraction and the security controls in ADR 0006 are planned for M2.
+**Status.** M2 delivers the inbound, review and EXTF paths below. The overview includes the planned M3 outbound path.
 
 ## Context and trust boundaries
 
@@ -10,15 +10,15 @@ One application owns the domain contracts and status transitions. Validators and
 
 ## Incoming document security (M2)
 
-![Planned M2 trust boundaries. Bounded admission retains the original locally. The unprivileged worker scans before parsing, can quarantine or defer, and passes visual evidence through a private extraction runtime and a candidate validator. Human approval gates export.](invoice-security.svg)
+![M2 trust boundaries. Bounded admission retains the original locally. A restricted worker scans before parsing and can quarantine or defer. Evidence reaches human review directly or through an optional private visual model. Approval gates export.](invoice-security.svg)
 
-The scanner and document workers take one bounded file and have no network egress. A file on intake hold cannot reach rendering, OCR or inference. Supported validated XML takes the deterministic path to review. The visual lane provides bounded text or raster evidence to the private model only when fallback is needed. The model's output goes through schema and provenance checks. An active hold or a stale approval blocks export. [ADR 0006](../decisions/0006-untrusted-invoice-processing.md) · [M2 sequence](../../ROADMAP.md#security-work-in-m2) · [German operator guide](../pilot/betrieb-und-einfuehrung.de.md#störung-und-wiederanlauf)
+The scanner and document worker take one bounded file and have no network egress. A file on intake hold cannot reach rendering, OCR or inference. Supported validated XML takes the deterministic path to review. An optional private model receives only bounded visual evidence and produces typed candidates. An active hold or stale approval blocks export. [ADR 0006](../decisions/0006-untrusted-invoice-processing.md) · [Security test evidence](../m2-security-evidence.md) · [German operator guide](../pilot/betrieb-und-einfuehrung.de.md#störung-und-wiederanlauf)
 
 ## Processing paths
 
 - **Intake.** Store original bytes and SHA-256, establish an ingestion receipt, and classify by content. Identical bytes use the existing receipt. A probable business duplicate becomes a review reason.
 - **Structured validation.** Select the correct profile, pin the rules, retain status and rule IDs, and map validated fields to EN 16931 business terms. Preserve the authoritative XML for hybrid files.
-- **Visual extraction.** Prefer a text layer when evidence is sufficient. Route low-signal pages to the local vision model with a bounded JSON schema. Store source page, field evidence and abstention reasons.
+- **Visual extraction.** Prefer a text layer when evidence is sufficient. Send scans to human review by default. The opt-in model experiment checks candidate values and evidence against a bounded schema. [Model decision](../decisions/0007-local-vision-profile.md)
 - **Review and approval.** Business checks use decimals and explicit rounding. Decisions carry an invoice revision and the actor. Export membership and decision events are durable and idempotent.
 - **Supplier and booking controls.** Use explicit, versioned rules for recurring suppliers. Account selection, verified supplier master data, bank-detail holds and final approval are governed by domain code. The local model only proposes fields with evidence for visual input. [Bank-detail decision](../decisions/0004-supplier-bank-details.md)
 - **Outbound.** Convert ERP CSV to canonical values, generate PDF/A-3 with CII, validate the artifact, and cross-check extracted values against the canonical invoice before release.

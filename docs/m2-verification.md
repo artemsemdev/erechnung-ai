@@ -63,6 +63,43 @@ uv run --locked --extra review erechnung-ai serve-review \
 
 Open [the local review queue](http://127.0.0.1:8765). After admission and screening, an AP reviewer can open the draft, compare the proposed figures with the raster preview, correct fields with a reason, and approve or reject the current revision. Use Tab and Enter to move between evidence and actions. A visible hold explains when the security operator must reprocess the receipt or the AP team must independently verify a supplier's bank details. Supply site-approved master data with `--supplier-master` for credit transfers. The route reads the current master data on each authorization. The standalone server uses loopback HTTP for the local demonstration. Site access and TLS belong to the deployment profile.
 
+To load the published synthetic scan into the queue after building the fixture worker, run the snippet below from the repository root in the same shell as the worker build. It checks the bundled file against the frozen manifest before using the test scanner image.
+
+```sh
+ERECHNUNG_WORKER_IMAGE="$(cat "$scanner_dir/worker.id")" uv run --locked python - <<'PY'
+import hashlib
+import json
+import os
+from pathlib import Path
+from erechnung_ai.pilot.admission import AdmissionGate, SecurityStatus
+from erechnung_ai.pilot.worker import DockerProcess, process_receipt
+
+root = Path("samples/m2")
+case = next(item for item in json.loads((root / "manifest.json").read_bytes())["cases"]
+            if item["id"] == "dev-scan")
+assert hashlib.sha256((root / case["file"]).read_bytes()).hexdigest() == case["sha256"]
+gate = AdmissionGate(Path(".local/pilot/admission.sqlite3"))
+receipt = gate.submit(root, case["file"])
+if gate.output(receipt.id) is None:
+    worker = DockerProcess(Path("/var/run/docker.sock"),
+                           os.environ["ERECHNUNG_WORKER_IMAGE"], synthetic=True)
+    result = process_receipt(gate, receipt.id, worker)
+    assert result and result.status == SecurityStatus.ADMITTED, result
+print(receipt.id)
+PY
+```
+
+In the demonstration, confirm the totals and IBAN from the page, select SEPA transfer (`58`) and use the exercise supplier identity `DE000000001` from the synthetic booking rule. Use a placeholder buyer such as `Demo GmbH`. To demonstrate bank verification, save the following independent exercise master to `.local/pilot/supplier-master.synthetic.json` and start the review server with `--supplier-master .local/pilot/supplier-master.synthetic.json`.
+
+```json
+{
+  "revision": "synthetic-m2-office",
+  "effective_from": "2020-01-01",
+  "valid_through": "2099-12-31",
+  "suppliers": {"vat:DE000000001": {"accounts": ["DE79000000001234567890"]}}
+}
+```
+
 ## Approval-bound DATEV handoff
 
 Add `--datev-profile samples/m2/datev-profile.synthetic.json` to the review command to enable the download in the synthetic demonstration. A reviewer can download a batch from an approved receipt. Each batch contains one domestic EUR payable with one supported VAT rate, a calendar fiscal year and the invoice's monthly posting period. Confirm the configured consultant, client, account width and supplier booking rules with the accounting team before site use.
