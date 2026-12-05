@@ -1,0 +1,43 @@
+[project]
+name = "erechnung-ai"
+version = "0.1.0.dev0"
+description = "Local-first structured intake for German electronic invoices"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "defusedxml>=0.7.1,<1",
+  "pydantic>=2.12,<3",
+  "pypdf>=7.0,<8",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.15,<3",
+  "pip-audit>=2.9,<3",
+  "pytest>=8.4,<10",
+  "ruff>=0.11,<1",
+  "types-defusedxml>=0.7.0,<1",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/erechnung_ai"]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "integration: requires the pinned external invoice validators and FeRD fixture",
+]
