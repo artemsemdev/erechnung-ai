@@ -1,12 +1,12 @@
 # System architecture
 
-**Status.** Target design for the pilot. The current repository provides the fixture and delivery foundation.
+**Status.** Target design for the pilot. M1 delivers the local structured intake path. Visual extraction and the security controls in ADR 0006 are planned for M2.
 
 ## Context and trust boundaries
 
 ![Pilot target architecture showing the offline-capable host boundary, the inbound approval gate and the outbound validation gate.](pilot.svg)
 
-One application owns the domain contracts and status transitions. Validators and the inference runtime have bounded interfaces. They work from bytes or local references, and their outputs are interpreted by policy code. The database and review interface provide the audit context.
+One application owns the domain contracts and status transitions. Validators and the inference runtime have bounded interfaces. They work from bytes or local references, and their outputs are interpreted by policy code. The database and review interface provide the audit context. M2 plans to admit supplier bytes through a restricted intake boundary, screen and parse them in isolated workers, and pass approved derivatives to the local extraction runtime. [Untrusted invoice decision](../decisions/0006-untrusted-invoice-processing.md)
 
 ## Processing paths
 

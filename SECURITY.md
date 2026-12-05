@@ -2,4 +2,4 @@
 
 Report suspected vulnerabilities through [GitHub private vulnerability reporting](https://github.com/artemsemdev/erechnung-ai/security/advisories/new). Include affected versions, impact and a minimal example using public or synthetic inputs.
 
-The repository currently publishes a planning and fixture baseline. Supported release versions will be listed with the first application release. The deployment design and verification requirements are documented in the [architecture](docs/architecture/README.md).
+The current M1 baseline provides structured intake. [ADR 0006](docs/decisions/0006-untrusted-invoice-processing.md) documents the proposed M2 security boundary and planned verification before a visual or customer-facing pilot. Supported release versions will be listed with the first application release. [System architecture](docs/architecture/README.md)
