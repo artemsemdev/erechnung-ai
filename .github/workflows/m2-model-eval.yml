@@ -1,0 +1,95 @@
+name: M2 local vision comparison
+on:
+  pull_request:
+    branches: [feat/m2-reviewable-ap-pilot]
+    paths:
+      - .github/workflows/m2-model-eval.yml
+      - scripts/evaluate_m2_models.py
+      - src/erechnung_ai/pilot/inference.py
+      - samples/m2/manifest.json
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    name: CPU evidence (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: qwen-2b
+            model: qwen3-vl:2b-instruct-q4_K_M
+          - profile: qwen-4b
+            model: qwen3-vl:4b-instruct-q4_K_M
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.13"
+          enable-cache: false
+      - name: Provision raster and OCR tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-deu
+      - name: Compare one pinned local model with the public corpus
+        env:
+          MODEL: ${{ matrix.model }}
+          RUNTIME: ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592
+          RELAY: python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+        run: |
+          socket_dir=$(mktemp -d "$RUNNER_TEMP/erechnung-vision.XXXXXX")
+          resident=erechnung-vision-runtime
+          provision=erechnung-vision-provision
+          relay=erechnung-vision-relay
+          volume=erechnung-vision-weights
+          monitor_pid=
+          cleanup() {
+            if [ -n "$monitor_pid" ]; then kill "$monitor_pid" 2>/dev/null || true; fi
+            docker rm --force "$relay" "$resident" "$provision" >/dev/null 2>&1 || true
+            docker volume rm "$volume" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker volume create "$volume"
+          docker run --detach --rm --name "$provision" --volume "$volume:/root/.ollama" "$RUNTIME" serve
+          for _attempt in {1..30}; do
+            if docker exec "$provision" ollama list >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec "$provision" ollama pull "$MODEL"
+          docker rm --force "$provision"
+          docker run --detach --rm --pull=never --name "$resident" \
+            --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 9g --tmpfs /tmp:rw,size=512m \
+            --volume "$volume:/root/.ollama:ro" --env OLLAMA_NO_CLOUD=1 \
+            --env OLLAMA_HOST=127.0.0.1:11434 --env OLLAMA_NUM_PARALLEL=1 "$RUNTIME" serve
+          test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$resident")" = none
+          docker run --detach --rm --name "$relay" --network "container:$resident" \
+            --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 32 \
+            --user "$(id -u):$(id -g)" --volume "$socket_dir:/ipc" \
+            --volume "$PWD/scripts/m2_inference_relay.py:/relay.py:ro" \
+            "$RELAY" python /relay.py /ipc/model.sock
+          socket="$socket_dir/model.sock"
+          for _attempt in {1..30}; do
+            if curl --silent --fail --max-time 1 --unix-socket "$socket" http://localhost/api/tags > "$socket_dir/tags.json"; then break; fi
+            sleep 1
+          done
+          digest=$(jq -er --arg name "$MODEL" '.models[] | select(.name == $name) | .digest' "$socket_dir/tags.json")
+          while docker stats --no-stream --format '{{.MemUsage}}' "$resident"; do sleep 2; done > "$socket_dir/memory.txt" &
+          monitor_pid=$!
+          uv run --locked python scripts/evaluate_m2_models.py \
+            --socket "$socket" --model "$MODEL" --digest "$digest" \
+            --memory-log "$socket_dir/memory.txt" --output "$RUNNER_TEMP/vision-result.json"
+      - name: Retain the model evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: m2-vision-${{ matrix.profile }}
+          path: ${{ runner.temp }}/vision-result.json
+          if-no-files-found: warn
+          retention-days: 30
