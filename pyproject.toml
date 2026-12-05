@@ -16,8 +16,10 @@ erechnung-ai = "erechnung_ai.cli:main"
 [dependency-groups]
 dev = [
   "mypy>=1.15,<3",
+  "pillow>=12,<13",
   "pip-audit>=2.9,<3",
   "pytest>=8.4,<10",
+  "reportlab>=4.4,<5",
   "ruff>=0.11,<1",
   "types-defusedxml>=0.7.0,<1",
 ]
