@@ -25,19 +25,7 @@ Germany's domestic B2B e-invoicing transition began in 2025. Reception and issua
 
 ## Design
 
-```mermaid
-flowchart LR
-    A["Incoming invoice"] --> B{"Detect format"}
-    B -->|"Structured XML or hybrid PDF"| C["Parse XML and validate profile"]
-    B -->|"Plain PDF or scan"| D["Read text locally; use vision when needed"]
-    C --> E["Normalize and check invoice"]
-    D --> E
-    E --> F["Review and approve revision"]
-    F --> G["DATEV booking batch"]
-    H["ERP CSV"] --> I["Generate ZUGFeRD"]
-    I --> J["Validate profile, container and invoice values"]
-    J --> K["Validated invoice"]
-```
+[![Pilot target architecture. Supplier files take the structured or visual route before approval and DATEV export. ERP data goes through generation and validation before ZUGFeRD release. Both paths run on a company-managed host.](docs/architecture/pilot.svg)](docs/architecture/README.md)
 
 - **Deterministic processing comes first.** Structured invoices bypass inference. A local Qwen vision-language model proposes fields for difficult PDFs and scans. It returns typed values and source evidence, with support for abstention.
 - **Approval is bound to an invoice revision.** LangGraph and PostgreSQL are planned for resumable review. A booking batch requires explicit approval and records the reviewed revision and customer mapping.
