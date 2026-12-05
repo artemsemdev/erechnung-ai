@@ -326,6 +326,30 @@ class AdmissionGate:
             ).fetchone()
         return bytes(data[0]) if data is not None and data[0] is not None else None
 
+    @contextmanager
+    def protected_output(
+        self, receipt_id: str
+    ) -> Iterator[tuple[Receipt, bytes] | None]:
+        """Keep the active admission generation fixed for a financial reservation."""
+        with self._connection(write=True) as db:
+            data = db.execute(
+                f"SELECT {_RECEIPT_COLUMNS}, result FROM pilot_admissions "
+                "WHERE id = ? AND policy = ? AND stage = ? AND status = ?",
+                (
+                    receipt_id,
+                    self.policy.version,
+                    SecurityStage.PROCESSING,
+                    SecurityStatus.ADMITTED,
+                ),
+            ).fetchone()
+            if data is None or data["result"] is None:
+                yield None
+            else:
+                state = Receipt.model_validate(
+                    {field: data[field] for field in _RECEIPT_COLUMNS.split(", ")}
+                )
+                yield state, bytes(data["result"])
+
     def _active(self, db: sqlite3.Connection, receipt_id: str) -> sqlite3.Row:
         row: sqlite3.Row | None = db.execute(
             "SELECT * FROM pilot_admissions WHERE id = ?", (receipt_id,)
