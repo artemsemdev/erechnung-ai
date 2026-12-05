@@ -22,7 +22,8 @@ from .pilot.admission import (
     SecurityStatus,
     StaleWork,
 )
-from .pilot.worker import DockerProcess, process_receipt
+from .pilot.extraction import ExtractionStatus, extract_text
+from .pilot.worker import DockerProcess, WorkerReport, process_receipt
 from .store import IntakeStore
 from .validators import JavaValidator
 
@@ -107,9 +108,17 @@ def main(argv: list[str] | None = None) -> int:
     process.add_argument(
         "--docker-socket", type=Path, default=Path("/var/run/docker.sock")
     )
+    extract = actions.add_parser(
+        "extract-text", help="Propose fields from screened digital text."
+    )
+    extract.add_argument("receipt")
+    extract.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    extract.add_argument("--policy-version", default="m2-v1")
     args = parser.parse_args(argv)
 
-    if args.action in {"admit", "process"}:
+    if args.action in {"admit", "process", "extract-text"}:
         try:
             gate = AdmissionGate(
                 args.store, AdmissionPolicy(version=args.policy_version)
@@ -118,6 +127,16 @@ def main(argv: list[str] | None = None) -> int:
                 receipt = gate.submit(
                     args.spool, args.filename, claimed=args.claimed_type
                 )
+            elif args.action == "extract-text":
+                output = gate.output(args.receipt)
+                if output is None:
+                    return _report_error(
+                        "EXTRACTION_NOT_AVAILABLE",
+                        "A current screened visual result is required.",
+                    )
+                draft = extract_text(WorkerReport.model_validate_json(output))
+                print(draft.model_dump_json())
+                return 0 if draft.status == ExtractionStatus.READY_FOR_REVIEW else 2
             else:
                 processed = process_receipt(
                     gate, args.receipt, DockerProcess(args.docker_socket, args.image)

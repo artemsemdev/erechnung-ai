@@ -9,6 +9,7 @@ import pytest
 
 from erechnung_ai.models import DocumentFormat
 from erechnung_ai.pilot.admission import AdmissionGate, SecurityStatus
+from erechnung_ai.pilot.extraction import ExtractionStatus, FieldName, extract_text
 from erechnung_ai.pilot.worker import DockerProcess, WorkerReport, process_receipt
 
 pytestmark = [pytest.mark.integration, pytest.mark.worker]
@@ -79,6 +80,16 @@ def test_real_worker_renders_scan_inside_the_same_boundary(
     assert result.status == SecurityStatus.ADMITTED, result.reason
     assert result.document_format == DocumentFormat.SCAN and len(result.pages) == 1
     assert result.pages[0].text_origin == "ocr" and result.pages[0].raster_base64
+
+
+def test_real_worker_text_keeps_positional_total_evidence(
+    worker: DockerProcess,
+) -> None:
+    source = ROOT / "samples/m2/dev-multipage.pdf"
+    draft = extract_text(worker(source.read_bytes()))
+    assert draft.status == ExtractionStatus.READY_FOR_REVIEW
+    gross = next(item for item in draft.candidates if item.field == FieldName.GROSS)
+    assert gross.value == "157.08" and gross.page == 2 and gross.box is not None
 
 
 def test_real_profile_has_no_host_files_or_network(
