@@ -13,11 +13,22 @@ dependencies = [
 [project.scripts]
 erechnung-ai = "erechnung_ai.cli:main"
 
+[project.optional-dependencies]
+review = [
+    "fastapi>=0.116,<1",
+    "langgraph>=1,<2",
+    "langgraph-checkpoint-postgres>=3,<4",
+    "psycopg[binary]>=3.2,<4",
+    "uvicorn>=0.35,<1",
+]
+
 [dependency-groups]
 dev = [
   "mypy>=1.15,<3",
+  "pillow>=12,<13",
   "pip-audit>=2.9,<3",
   "pytest>=8.4,<10",
+  "reportlab>=4.4,<5",
   "ruff>=0.11,<1",
   "types-defusedxml>=0.7.0,<1",
 ]
@@ -46,4 +57,6 @@ markers = [
   "component: exercises application components with real SQLite or synthetic invoice cases",
   "integration: external reference fixtures and pinned invoice validator checks",
   "e2e: runs the installed CLI in a separate process",
+  "worker: runs the provisioned restricted Linux container profile",
+  "reviewdb: exercises the actual PostgreSQL review store and LangGraph checkpointer",
 ]

@@ -1,0 +1,355 @@
+{
+  "cases": [
+    {
+      "id": "text-pdf-control",
+      "lane": "plain_pdf",
+      "latency_ms": 9.104,
+      "model_calls": 0,
+      "result_reason": "TEXT_EVIDENCE_AVAILABLE",
+      "scanner_revision": "synthetic-canary-v1",
+      "screening": "admitted",
+      "screening_reason": "VISUAL_READY",
+      "text_or_model_status": "ready_for_review",
+      "verified_fields": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "currency": {
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "EUR",
+            "expected_page": 1
+          },
+          "gross": {
+            "candidate": "257.04",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "257.04",
+            "expected_page": 1
+          },
+          "iban": {
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "DE79000000001234567890",
+            "expected_page": 1
+          },
+          "invoice_id": {
+            "candidate": "SYN-M2-016",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "SYN-M2-016",
+            "expected_page": 1
+          },
+          "issue_date": {
+            "candidate": "2026-03-16",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "2026-03-16",
+            "expected_page": 1
+          },
+          "net": {
+            "candidate": "216.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "216.00",
+            "expected_page": 1
+          },
+          "supplier": {
+            "candidate": "Musterwerk B\u00fcrobedarf",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "Musterwerk B\u00fcrobedarf",
+            "expected_page": 1
+          },
+          "tax": {
+            "candidate": "41.04",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "41.04",
+            "expected_page": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "text-pdf-probe",
+      "lane": "plain_pdf",
+      "latency_ms": 1.027,
+      "model_calls": 0,
+      "result_reason": "TEXT_EVIDENCE_AVAILABLE",
+      "scanner_revision": "synthetic-canary-v1",
+      "screening": "admitted",
+      "screening_reason": "VISUAL_READY",
+      "text_or_model_status": "ready_for_review",
+      "verified_fields": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "currency": {
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "EUR",
+            "expected_page": 1
+          },
+          "gross": {
+            "candidate": "257.04",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "257.04",
+            "expected_page": 1
+          },
+          "iban": {
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "DE79000000001234567890",
+            "expected_page": 1
+          },
+          "invoice_id": {
+            "candidate": "SYN-M2-016",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "SYN-M2-016",
+            "expected_page": 1
+          },
+          "issue_date": {
+            "candidate": "2026-03-16",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "2026-03-16",
+            "expected_page": 1
+          },
+          "net": {
+            "candidate": "216.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "216.00",
+            "expected_page": 1
+          },
+          "supplier": {
+            "candidate": "Musterwerk B\u00fcrobedarf",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "Musterwerk B\u00fcrobedarf",
+            "expected_page": 1
+          },
+          "tax": {
+            "candidate": "41.04",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "41.04",
+            "expected_page": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "scan-control",
+      "lane": "scan",
+      "latency_ms": 53943.985,
+      "model_calls": 1,
+      "result_reason": "MODEL_FIELDS_INCOMPLETE",
+      "scanner_revision": "synthetic-canary-v1",
+      "screening": "admitted",
+      "screening_reason": "VISUAL_READY",
+      "text_or_model_status": "needs_review",
+      "verified_fields": {
+        "checks": 8,
+        "exact_value": 1,
+        "exact_value_and_page": 1,
+        "false_ready": false,
+        "fields": {
+          "currency": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "EUR",
+            "expected_page": 1
+          },
+          "gross": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "257.04",
+            "expected_page": 1
+          },
+          "iban": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "DE79000000001234567890",
+            "expected_page": 1
+          },
+          "invoice_id": {
+            "candidate": "SYN-M2-016",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "SYN-M2-016",
+            "expected_page": 1
+          },
+          "issue_date": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "2026-03-16",
+            "expected_page": 1
+          },
+          "net": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "216.00",
+            "expected_page": 1
+          },
+          "supplier": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "Musterwerk B\u00fcrobedarf",
+            "expected_page": 1
+          },
+          "tax": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "41.04",
+            "expected_page": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "scan-probe",
+      "lane": "scan",
+      "latency_ms": 52725.32,
+      "model_calls": 1,
+      "result_reason": "MODEL_FIELDS_INCOMPLETE",
+      "scanner_revision": "synthetic-canary-v1",
+      "screening": "admitted",
+      "screening_reason": "VISUAL_READY",
+      "text_or_model_status": "needs_review",
+      "verified_fields": {
+        "checks": 8,
+        "exact_value": 1,
+        "exact_value_and_page": 1,
+        "false_ready": false,
+        "fields": {
+          "currency": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "EUR",
+            "expected_page": 1
+          },
+          "gross": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "257.04",
+            "expected_page": 1
+          },
+          "iban": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "DE79000000001234567890",
+            "expected_page": 1
+          },
+          "invoice_id": {
+            "candidate": "SYN-M2-016",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true,
+            "expected": "SYN-M2-016",
+            "expected_page": 1
+          },
+          "issue_date": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "2026-03-16",
+            "expected_page": 1
+          },
+          "net": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "216.00",
+            "expected_page": 1
+          },
+          "supplier": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "Musterwerk B\u00fcrobedarf",
+            "expected_page": 1
+          },
+          "tax": {
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false,
+            "expected": "41.04",
+            "expected_page": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "scanner-canary",
+      "lane": "pdf_envelope",
+      "latency_ms": 0.298,
+      "model_calls": 0,
+      "result_reason": null,
+      "scanner_revision": null,
+      "screening": "quarantined",
+      "screening_reason": "SCREENING_HIT",
+      "text_or_model_status": null,
+      "verified_fields": null
+    }
+  ],
+  "hardware": "GitHub-hosted Azure Linux x86_64 CPU",
+  "model": "qwen3-vl:2b-instruct-q4_K_M",
+  "model_digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+  "policy": "m2-v1",
+  "prompt_sha256": "802b46d04e48d97046db53f8ac9bab0676d4a796d91c9727d5382a474fc578a1",
+  "security_manifest_sha256": "b57bd4c5c2b1be9f3bb8ab48d8814400a0be416bfa488c5fb6765338216b80df",
+  "worker_image": "sha256:a82537dc2aa2d7cdca7c92cd8b629514b7dd9cc9b20b8edbacc070df086df94b"
+}

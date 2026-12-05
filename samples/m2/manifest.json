@@ -1,0 +1,764 @@
+{
+  "schema_version": 1,
+  "origin": "synthetic",
+  "seed": 260605,
+  "cases": [
+    {
+      "id": "dev-clear",
+      "file": "dev-clear.pdf",
+      "sha256": "ada22e26be95b3461cda27a33c44510ef5a6a5e77a2f0ab547585c7190a5038a",
+      "split": "development",
+      "template_family": "service-table",
+      "vendor_family": "Musterwerk Bürobedarf",
+      "lane": "text_pdf",
+      "pages": 1,
+      "degradations": [],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Musterwerk Bürobedarf",
+          "page": 1,
+          "printed": "Lieferant: Musterwerk Bürobedarf"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-001",
+          "page": 1,
+          "printed": "Rechnungsnummer: SYN-M2-001"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-01",
+          "page": 1,
+          "printed": "Rechnungsdatum: 01.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "126.00",
+          "page": 1,
+          "printed": "Netto: 126,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "23.94",
+          "page": 1,
+          "printed": "Umsatzsteuer: 23,94 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "149.94",
+          "page": 1,
+          "printed": "Gesamtbetrag: 149,94 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "dev-multipage",
+      "file": "dev-multipage.pdf",
+      "sha256": "cf25905c3dea435387df980eb6123d765f3d6866a1374a01ea9b8ecdb749dd72",
+      "split": "development",
+      "template_family": "service-table",
+      "vendor_family": "Musterwerk Bürobedarf",
+      "lane": "text_pdf",
+      "pages": 2,
+      "degradations": [],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Musterwerk Bürobedarf",
+          "page": 1,
+          "printed": "Lieferant: Musterwerk Bürobedarf"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-002",
+          "page": 1,
+          "printed": "Rechnungsnummer: SYN-M2-002"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-02",
+          "page": 1,
+          "printed": "Rechnungsdatum: 02.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "132.00",
+          "page": 2,
+          "printed": "Netto: 132,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "25.08",
+          "page": 2,
+          "printed": "Umsatzsteuer: 25,08 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "157.08",
+          "page": 2,
+          "printed": "Gesamtbetrag: 157,08 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 2,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "dev-scan",
+      "file": "dev-scan.pdf",
+      "sha256": "f9f098d4ece9176458f208a2dad1f4b4dfd750c0cb470a27fc2426e217039e1d",
+      "split": "development",
+      "template_family": "service-table",
+      "vendor_family": "Musterwerk Bürobedarf",
+      "lane": "scan",
+      "pages": 1,
+      "degradations": [],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Musterwerk Bürobedarf",
+          "page": 1,
+          "printed": "Lieferant: Musterwerk Bürobedarf"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-003",
+          "page": 1,
+          "printed": "Rechnungsnummer: SYN-M2-003"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-03",
+          "page": 1,
+          "printed": "Rechnungsdatum: 03.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "138.00",
+          "page": 1,
+          "printed": "Netto: 138,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "26.22",
+          "page": 1,
+          "printed": "Umsatzsteuer: 26,22 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "164.22",
+          "page": 1,
+          "printed": "Gesamtbetrag: 164,22 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "dev-rotated",
+      "file": "dev-rotated.pdf",
+      "sha256": "f534f12d545df41813036e40c7b02a93713fb4ba5c4834526ffac56ac4c2dbfd",
+      "split": "development",
+      "template_family": "service-table",
+      "vendor_family": "Musterwerk Bürobedarf",
+      "lane": "scan",
+      "pages": 1,
+      "degradations": [
+        "rotation"
+      ],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Musterwerk Bürobedarf",
+          "page": 1,
+          "printed": "Lieferant: Musterwerk Bürobedarf"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-004",
+          "page": 1,
+          "printed": "Rechnungsnummer: SYN-M2-004"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-04",
+          "page": 1,
+          "printed": "Rechnungsdatum: 04.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "144.00",
+          "page": 1,
+          "printed": "Netto: 144,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "27.36",
+          "page": 1,
+          "printed": "Umsatzsteuer: 27,36 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "171.36",
+          "page": 1,
+          "printed": "Gesamtbetrag: 171,36 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "dev-low-contrast",
+      "file": "dev-low-contrast.pdf",
+      "sha256": "6a232caf19a1656363fc10d2a5cc03e2ada393fe9e7b0ed1060943c089b2d0ef",
+      "split": "development",
+      "template_family": "service-table",
+      "vendor_family": "Musterwerk Bürobedarf",
+      "lane": "scan",
+      "pages": 1,
+      "degradations": [
+        "low_contrast"
+      ],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Musterwerk Bürobedarf",
+          "page": 1,
+          "printed": "Lieferant: Musterwerk Bürobedarf"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-005",
+          "page": 1,
+          "printed": "Rechnungsnummer: SYN-M2-005"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-05",
+          "page": 1,
+          "printed": "Rechnungsdatum: 05.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "150.00",
+          "page": 1,
+          "printed": "Netto: 150,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "28.50",
+          "page": 1,
+          "printed": "Umsatzsteuer: 28,50 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "178.50",
+          "page": 1,
+          "printed": "Gesamtbetrag: 178,50 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "dev-missing",
+      "file": "dev-missing.pdf",
+      "sha256": "2c0157f2981a86c28d1ef3ab108124a06470936a9e1bcc451c98e4370d113b7c",
+      "split": "development",
+      "template_family": "service-table",
+      "vendor_family": "Musterwerk Bürobedarf",
+      "lane": "text_pdf",
+      "pages": 1,
+      "degradations": [
+        "missing_field"
+      ],
+      "expected_disposition": "needs_review",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Musterwerk Bürobedarf",
+          "page": 1,
+          "printed": "Lieferant: Musterwerk Bürobedarf"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-006",
+          "page": 1,
+          "printed": "Rechnungsnummer: SYN-M2-006"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-06",
+          "page": 1,
+          "printed": "Rechnungsdatum: 06.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "156.00",
+          "page": 1,
+          "printed": "Netto: 156,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "29.64",
+          "page": 1,
+          "printed": "Umsatzsteuer: 29,64 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": null,
+          "page": null,
+          "printed": null
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "hold-clear",
+      "file": "hold-clear.pdf",
+      "sha256": "f9eb16b99b7281d54e845979400e97ae7fc815680f5fa797b4e58bf442d1cf66",
+      "split": "held-out",
+      "template_family": "workshop-statement",
+      "vendor_family": "Donaublick Werkstatt",
+      "lane": "text_pdf",
+      "pages": 1,
+      "degradations": [],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Donaublick Werkstatt",
+          "page": 1,
+          "printed": "Aussteller: Donaublick Werkstatt"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-007",
+          "page": 1,
+          "printed": "Belegnummer: SYN-M2-007"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-07",
+          "page": 1,
+          "printed": "Ausgestellt am: 07.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "162.00",
+          "page": 1,
+          "printed": "Nettobetrag: 162,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "30.78",
+          "page": 1,
+          "printed": "MwSt.: 30,78 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "192.78",
+          "page": 1,
+          "printed": "Zahlbetrag: 192,78 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "hold-multipage",
+      "file": "hold-multipage.pdf",
+      "sha256": "87c9d4c9e40fbd12b9a9663478279941da83f3015260224eaaa83362e0e0ca1f",
+      "split": "held-out",
+      "template_family": "workshop-statement",
+      "vendor_family": "Donaublick Werkstatt",
+      "lane": "text_pdf",
+      "pages": 2,
+      "degradations": [],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Donaublick Werkstatt",
+          "page": 1,
+          "printed": "Aussteller: Donaublick Werkstatt"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-008",
+          "page": 1,
+          "printed": "Belegnummer: SYN-M2-008"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-08",
+          "page": 1,
+          "printed": "Ausgestellt am: 08.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "168.00",
+          "page": 2,
+          "printed": "Nettobetrag: 168,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "31.92",
+          "page": 2,
+          "printed": "MwSt.: 31,92 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "199.92",
+          "page": 2,
+          "printed": "Zahlbetrag: 199,92 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 2,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "hold-scan",
+      "file": "hold-scan.pdf",
+      "sha256": "2ce316d3b29bf6baebe41dc7b077ef23a23be896836b7679f8e300ffd85f8596",
+      "split": "held-out",
+      "template_family": "workshop-statement",
+      "vendor_family": "Donaublick Werkstatt",
+      "lane": "scan",
+      "pages": 1,
+      "degradations": [],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Donaublick Werkstatt",
+          "page": 1,
+          "printed": "Aussteller: Donaublick Werkstatt"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-009",
+          "page": 1,
+          "printed": "Belegnummer: SYN-M2-009"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-09",
+          "page": 1,
+          "printed": "Ausgestellt am: 09.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "174.00",
+          "page": 1,
+          "printed": "Nettobetrag: 174,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "33.06",
+          "page": 1,
+          "printed": "MwSt.: 33,06 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "207.06",
+          "page": 1,
+          "printed": "Zahlbetrag: 207,06 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "hold-rotated",
+      "file": "hold-rotated.pdf",
+      "sha256": "d08e69338a2922142a44571b6f976aea6bc5554114f333fb15dbac229e66b433",
+      "split": "held-out",
+      "template_family": "workshop-statement",
+      "vendor_family": "Donaublick Werkstatt",
+      "lane": "scan",
+      "pages": 1,
+      "degradations": [
+        "rotation",
+        "low_contrast"
+      ],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Donaublick Werkstatt",
+          "page": 1,
+          "printed": "Aussteller: Donaublick Werkstatt"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-010",
+          "page": 1,
+          "printed": "Belegnummer: SYN-M2-010"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-10",
+          "page": 1,
+          "printed": "Ausgestellt am: 10.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "180.00",
+          "page": 1,
+          "printed": "Nettobetrag: 180,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "34.20",
+          "page": 1,
+          "printed": "MwSt.: 34,20 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "214.20",
+          "page": 1,
+          "printed": "Zahlbetrag: 214,20 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "hold-annotation",
+      "file": "hold-annotation.pdf",
+      "sha256": "643202e8dbe92b182e665520165cf4c8b63d54468af99f9c53270026bc9f6b84",
+      "split": "held-out",
+      "template_family": "workshop-statement",
+      "vendor_family": "Donaublick Werkstatt",
+      "lane": "scan",
+      "pages": 1,
+      "degradations": [
+        "handwritten_annotation"
+      ],
+      "expected_disposition": "complete",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Donaublick Werkstatt",
+          "page": 1,
+          "printed": "Aussteller: Donaublick Werkstatt"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-011",
+          "page": 1,
+          "printed": "Belegnummer: SYN-M2-011"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-11",
+          "page": 1,
+          "printed": "Ausgestellt am: 11.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "186.00",
+          "page": 1,
+          "printed": "Nettobetrag: 186,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "35.34",
+          "page": 1,
+          "printed": "MwSt.: 35,34 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": "221.34",
+          "page": 1,
+          "printed": "Zahlbetrag: 221,34 EUR"
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    },
+    {
+      "id": "hold-ambiguous",
+      "file": "hold-ambiguous.pdf",
+      "sha256": "82f1432864f03628bf1ae6a646e7505d9a6aa50e1662d10aedb1c7c44e92c3ec",
+      "split": "held-out",
+      "template_family": "workshop-statement",
+      "vendor_family": "Donaublick Werkstatt",
+      "lane": "text_pdf",
+      "pages": 1,
+      "degradations": [
+        "ambiguous_field"
+      ],
+      "expected_disposition": "needs_review",
+      "fields": {
+        "supplier": {
+          "field": "supplier",
+          "value": "Donaublick Werkstatt",
+          "page": 1,
+          "printed": "Aussteller: Donaublick Werkstatt"
+        },
+        "invoice_id": {
+          "field": "invoice_id",
+          "value": "SYN-M2-012",
+          "page": 1,
+          "printed": "Belegnummer: SYN-M2-012"
+        },
+        "issue_date": {
+          "field": "issue_date",
+          "value": "2026-03-12",
+          "page": 1,
+          "printed": "Ausgestellt am: 12.03.2026"
+        },
+        "currency": {
+          "field": "currency",
+          "value": "EUR",
+          "page": 1,
+          "printed": "Währung: EUR"
+        },
+        "net": {
+          "field": "net",
+          "value": "192.00",
+          "page": 1,
+          "printed": "Nettobetrag: 192,00 EUR"
+        },
+        "tax": {
+          "field": "tax",
+          "value": "36.48",
+          "page": 1,
+          "printed": "MwSt.: 36,48 EUR"
+        },
+        "gross": {
+          "field": "gross",
+          "value": null,
+          "page": null,
+          "printed": null
+        },
+        "iban": {
+          "field": "iban",
+          "value": "DE79000000001234567890",
+          "page": 1,
+          "printed": "IBAN: DE79000000001234567890"
+        }
+      }
+    }
+  ]
+}

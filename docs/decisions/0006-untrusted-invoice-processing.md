@@ -1,6 +1,6 @@
 # ADR 0006 · Process supplier invoices as untrusted input
 
-**Status.** Proposed for M2. The security controls below are planned. The M1 baseline is listed separately.
+**Status.** Accepted for M2. Reproduce the implemented boundary and review controls in the [M2 security evidence](../m2-security-evidence.md). Site qualification is tracked in M3 and M4.
 
 ## Context and scope
 
@@ -10,7 +10,7 @@ M1 already limits input size, page trees, PDF streams and attachments, rejects u
 
 ## Decision
 
-[View the planned M2 trust boundaries](../architecture/README.md#incoming-document-security-m2) for the path from the incoming file through isolated screening to review and export.
+[View the M2 trust boundaries](../architecture/README.md#incoming-document-security-m2) for the path from the incoming file through isolated screening to review and export.
 
 ### Before full parsing, rendering or OCR
 

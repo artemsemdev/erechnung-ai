@@ -12,18 +12,18 @@ An accounts payable team can receive XRechnung XML, a ZUGFeRD PDF with embedded 
 
 Germany's domestic B2B e-invoicing transition began in 2025. Reception and issuance are subject to different rules, scope and exceptions. [Federal Ministry of Finance FAQ](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
 
-## What the pilot will demonstrate
+## What the pilot delivers
 
 | Workflow | Deliverable |
 | --- | --- |
 | Receive a structured invoice | Read XRechnung UBL/CII and ZUGFeRD EN16931. Show validation results and trace fields to their XML source. |
 | Review a PDF or scan | Extract candidates locally. Show the source page, highlight missing or inconsistent fields, and allow correction before approval. |
 | Hand off to accounting | Propose accounts from a customer mapping and export an approved DATEV Buchungsstapel file. |
-| Issue an e-invoice | Map a bounded ERP CSV format to ZUGFeRD PDF/A-3 with embedded CII. Release the file after validation and a business-value round trip. |
+| Issue an e-invoice · M3 | Map a bounded ERP CSV format to ZUGFeRD PDF/A-3 with embedded CII, then validate the format and the business values. |
 
-**Project stage.** M1 provides local structured intake with versioned JSON results, original-byte retention and supplier bank-detail checks. Visual extraction, booking export and outbound issuance are planned on the roadmap.
+**Project stage.** M2 delivers screened intake, a German-language review queue and signed-off EXTF file generation on synthetic and public inputs. When supplier bank details change or a file is quarantined, the server blocks approval and export. The DATEV importer qualification and supervised company pilot are tracked in M4. [Run the M2 demo](docs/m2-verification.md) · [Acceptance evidence](docs/acceptance.md)
 
-Follow the eleven M1 issues through their branches, integration PRs and acceptance run. [M1 delivery history](docs/m1-delivery-history.md)
+Follow the issue branches through implementation and integration. [M1 delivery history](docs/m1-delivery-history.md) · [M2 delivery history](docs/m2-delivery-history.md)
 
 The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD proof and original-document traceability for accounting. [De-identified discovery notes](docs/discovery/field-findings.md) · [Decision brief for German executives](docs/pilot/entscheidungsvorlage.de.md)
 
@@ -31,11 +31,11 @@ The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD p
 
 [![Pilot target architecture. Screened intake routes supplier files to structured or visual processing, or places them on hold. Human approval gates the DATEV handoff. The separate outbound path validates ZUGFeRD before release.](docs/architecture/pilot.svg)](docs/architecture/README.md)
 
-- **Deterministic processing comes first.** Structured invoices bypass inference. A local Qwen vision-language model proposes fields for difficult PDFs and scans. It returns typed values and source evidence, with support for abstention.
-- **Approval is bound to an invoice revision.** LangGraph and PostgreSQL are planned for resumable review. A booking batch requires explicit approval and records the reviewed revision and customer mapping.
+- **Deterministic processing comes first.** Structured invoices bypass inference. Scans go to manual review by default. In the measured CPU experiment, Qwen recovered invoice IDs on four of six scans and abstained on all six gross amounts and IBANs. [Results and model decision](docs/decisions/0007-local-vision-profile.md) · [Failure analysis](docs/failure-analysis.md)
+- **Approval is bound to an invoice revision.** LangGraph and PostgreSQL resume pending reviews after a restart. An EXTF batch records the approved revision and mapping. Retrying a permitted download returns identical bytes.
 - **Supplier bank changes require independent verification.** Structured intake holds a transfer invoice whose IBAN conflicts with independently verified supplier master data. [Bank-detail decision](docs/decisions/0004-supplier-bank-details.md)
 - **Validation is format-specific.** KoSIT covers the supported XRechnung rule set. Mustang checks the ZUGFeRD profile and PDF/A container. An invalid or unavailable validation step blocks release.
-- **The M2 design treats supplier files as untrusted.** It calls for isolated screening and parsing before visual extraction, an extraction-only model, and security holds enforced at review and export. [M2 trust boundaries](docs/architecture/README.md#incoming-document-security-m2) · [Verification matrix](docs/decisions/0006-untrusted-invoice-processing.md#threats-and-verification)
+- **Supplier input is untrusted.** An isolated, no-egress worker screens files before decoding and rendering. The optional model can propose fields only. The server enforces current holds at preview, approval and export. [M2 trust boundaries](docs/architecture/README.md#incoming-document-security-m2) · [Security test evidence](docs/m2-security-evidence.md)
 - **The deployment target is one offline-capable host.** Customer documents and audit records stay on the host. Hosted LangSmith is an optional development integration for approved reference and synthetic data.
 
 [System architecture](docs/architecture/README.md) · [Architecture decisions](docs/decisions/README.md) · [Evaluation plan](docs/evaluation.md)

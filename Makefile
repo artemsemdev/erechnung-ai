@@ -1,9 +1,10 @@
 PYTHON ?= python3
 UV ?= uv
-UV_RUN = $(UV) run --locked
+UV_RUN = $(UV) run --locked --extra review
+QUALITY_PATHS = src tests scripts samples/m1/generate.py samples/m2/generate_corpus.py
 
 .PHONY: check check-invoice-data check-code test test-unit test-component test-reference \
-	test-e2e test-integration fetch-samples fetch-validators
+	test-e2e test-integration test-worker test-reviewdb fetch-samples fetch-validators
 check: check-invoice-data
 	cd samples && shasum -a 256 -c SHA256SUMS
 
@@ -23,9 +24,9 @@ fetch-validators:
 test: check-code test-unit test-component
 
 check-code:
-	$(UV_RUN) ruff format --check src tests scripts samples/m1/generate.py
-	$(UV_RUN) ruff check src tests scripts samples/m1/generate.py
-	$(UV_RUN) mypy src tests scripts samples/m1/generate.py
+	$(UV_RUN) ruff format --check $(QUALITY_PATHS)
+	$(UV_RUN) ruff check $(QUALITY_PATHS)
+	$(UV_RUN) mypy $(QUALITY_PATHS)
 	$(UV_RUN) python samples/m1/generate.py --check
 
 test-unit:
@@ -35,9 +36,15 @@ test-component:
 	$(UV_RUN) pytest -m component
 
 test-reference:
-	$(UV_RUN) pytest -m 'integration and not e2e'
+	$(UV_RUN) pytest -m 'integration and not e2e and not worker and not reviewdb'
 
 test-e2e:
 	$(UV_RUN) pytest -m e2e
 
 test-integration: test-reference test-e2e
+
+test-worker:
+	$(UV_RUN) pytest -m worker
+
+test-reviewdb:
+	$(UV_RUN) pytest -m reviewdb

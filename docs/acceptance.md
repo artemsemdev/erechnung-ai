@@ -2,7 +2,7 @@
 
 These checks define what a reviewer should be able to reproduce at each milestone. Implementation and observed results are tracked in the linked issues. Use the [evaluation plan](evaluation.md) for metric definitions and proposed numerical thresholds.
 
-The [structured intake verification guide](m1-verification.md) records the current M1 reproduction commands and outcomes.
+Use the [structured intake guide](m1-verification.md) for M1, then follow the [reviewable AP pilot guide](m2-verification.md) for M2. Recorded M2 evidence covers the [model trade-off](decisions/0007-local-vision-profile.md), [security controls](m2-security-evidence.md) and [extraction failure analysis](failure-analysis.md).
 
 ## Acceptance matrix
 

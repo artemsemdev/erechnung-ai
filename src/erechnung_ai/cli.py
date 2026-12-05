@@ -14,6 +14,17 @@ from .bank import SupplierMaster
 from .classify import MAX_DOCUMENT_BYTES
 from .intake import StructuredIntake
 from .models import Disposition
+from .pilot.admission import (
+    AdmissionGate,
+    AdmissionPolicy,
+    CapacityReached,
+    DocumentEnvelope,
+    SecurityStatus,
+    StaleWork,
+)
+from .pilot.extraction import ExtractionStatus, extract_text
+from .pilot.inference import UnixOllama, model_for_receipt
+from .pilot.worker import DockerProcess, WorkerReport, process_receipt
 from .store import IntakeStore
 from .validators import JavaValidator
 
@@ -22,6 +33,13 @@ EXIT_CODES: Final = {
     Disposition.NEEDS_REVIEW: 2,
     Disposition.BLOCKED: 3,
     Disposition.UNSUPPORTED: 4,
+}
+SECURITY_EXIT_CODES: Final = {
+    SecurityStatus.ADMITTED: 0,
+    SecurityStatus.QUARANTINED: 3,
+    SecurityStatus.UNSUPPORTED: 4,
+    SecurityStatus.DEFERRED: 2,
+    SecurityStatus.REVIEW_REQUIRED: 2,
 }
 
 
@@ -65,7 +83,165 @@ def main(argv: list[str] | None = None) -> int:
     ingest.add_argument("--supplier-master", type=Path)
     ingest.add_argument("--source", type=_source_label, default="drop-folder")
     ingest.add_argument("--validator-timeout", type=_positive_timeout, default=30.0)
+    admit = actions.add_parser(
+        "admit", help="Capture one invoice for screened pilot intake."
+    )
+    admit.add_argument("filename", help="A file name inside the configured spool.")
+    admit.add_argument("--spool", type=Path, required=True)
+    admit.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    admit.add_argument("--policy-version", default="m2-v1")
+    admit.add_argument(
+        "--claimed-type", type=DocumentEnvelope, choices=list(DocumentEnvelope)
+    )
+    process = actions.add_parser(
+        "process", help="Screen and process one admitted pilot receipt."
+    )
+    process.add_argument("receipt")
+    process.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    process.add_argument("--policy-version", default="m2-v1")
+    process.add_argument(
+        "--image", required=True, help="Local Docker image ID, in sha256 form."
+    )
+    process.add_argument(
+        "--docker-socket", type=Path, default=Path("/var/run/docker.sock")
+    )
+    extract = actions.add_parser(
+        "extract-text", help="Propose fields from screened digital text."
+    )
+    extract.add_argument("receipt")
+    extract.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    extract.add_argument("--policy-version", default="m2-v1")
+    visual = actions.add_parser(
+        "extract-visual", help="Propose fields through the private visual model."
+    )
+    visual.add_argument("receipt")
+    visual.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    visual.add_argument("--policy-version", default="m2-v1")
+    visual.add_argument("--inference-socket", type=Path, required=True)
+    visual.add_argument("--model", required=True)
+    visual.add_argument("--model-digest", required=True)
+    accounts = actions.add_parser(
+        "create-review-accounts", help="Provision two local AP pilot accounts."
+    )
+    accounts.add_argument("--output", type=Path, required=True)
+    accounts.add_argument("--reviewer", type=_source_label, required=True)
+    accounts.add_argument("--operator", type=_source_label, required=True)
+    review = actions.add_parser("serve-review", help="Start the local AP review UI.")
+    review.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    review.add_argument("--accounts", type=Path, required=True)
+    review.add_argument("--booking-mapping", type=Path, required=True)
+    review.add_argument("--supplier-master", type=Path)
+    review.add_argument("--policy-version", default="m2-v1")
+    review.add_argument("--port", type=int, default=8765)
+    review.add_argument("--inference-socket", type=Path)
+    review.add_argument("--model")
+    review.add_argument("--model-digest")
+    review.add_argument("--datev-profile", type=Path)
     args = parser.parse_args(argv)
+
+    if args.action in {"create-review-accounts", "serve-review"}:
+        try:
+            from .pilot.serve import provision_accounts, serve
+        except ImportError:
+            return _report_error("REVIEW_EXTRA_MISSING", "Install the review extra.")
+        try:
+            if args.action == "create-review-accounts":
+                provision_accounts(args.output, args.reviewer, args.operator)
+            else:
+                options = (args.inference_socket, args.model, args.model_digest)
+                if any(options) and not all(options):
+                    raise ValueError("Provide the complete inference profile.")
+                runtime = UnixOllama(*options) if all(options) else None
+                serve(
+                    args.store,
+                    args.booking_mapping,
+                    args.accounts,
+                    args.supplier_master,
+                    version=args.policy_version,
+                    port=args.port,
+                    runtime=runtime,
+                    datev_path=args.datev_profile,
+                )
+        except (OSError, ValueError):
+            return _report_error(
+                "REVIEW_CONFIG_INVALID", "Check the local pilot configuration."
+            )
+        return 0
+
+    if args.action in {"admit", "process", "extract-text", "extract-visual"}:
+        try:
+            gate = AdmissionGate(
+                args.store, AdmissionPolicy(version=args.policy_version)
+            )
+            if args.action == "admit":
+                receipt = gate.submit(
+                    args.spool, args.filename, claimed=args.claimed_type
+                )
+            elif args.action in {"extract-text", "extract-visual"}:
+                if args.action == "extract-visual":
+                    draft = model_for_receipt(
+                        gate,
+                        args.receipt,
+                        UnixOllama(
+                            args.inference_socket, args.model, args.model_digest
+                        ),
+                    )
+                else:
+                    output = gate.output(args.receipt)
+                    draft = (
+                        extract_text(WorkerReport.model_validate_json(output))
+                        if output
+                        else None
+                    )
+                if draft is None:
+                    return _report_error(
+                        "EXTRACTION_NOT_AVAILABLE",
+                        "A current screened visual result is required.",
+                    )
+                print(draft.model_dump_json())
+                return 0 if draft.status == ExtractionStatus.READY_FOR_REVIEW else 2
+            else:
+                processed = process_receipt(
+                    gate, args.receipt, DockerProcess(args.docker_socket, args.image)
+                )
+                if processed is None:
+                    return _report_error(
+                        "RECEIPT_NOT_AVAILABLE",
+                        "The receipt is not eligible for new processing.",
+                    )
+                receipt = processed
+        except CapacityReached:
+            return _report_error(
+                "AUDIT_CAPACITY_REACHED", "The intake audit is at capacity."
+            )
+        except ValueError:
+            return _report_error(
+                "PILOT_CONFIG_INVALID", "Use a valid pilot configuration."
+            )
+        except KeyError:
+            return _report_error(
+                "RECEIPT_UNKNOWN", "The admission receipt was not found."
+            )
+        except StaleWork:
+            return _report_error(
+                "RECEIPT_STALE", "The active receipt revision changed."
+            )
+        except (OSError, sqlite3.Error):
+            return _report_error(
+                "ADMISSION_IO_FAILED", "Could not record the pilot intake decision."
+            )
+        print(receipt.model_dump_json())
+        return SECURITY_EXIT_CODES[receipt.status]
 
     try:
         if not args.invoice.is_file():
