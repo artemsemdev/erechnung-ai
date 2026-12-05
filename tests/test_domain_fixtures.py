@@ -12,6 +12,8 @@ from erechnung_ai.intake import StructuredIntake
 from erechnung_ai.models import DocumentFormat, ValidationResult, ValidationStatus
 from erechnung_ai.store import IntakeStore
 
+pytestmark = pytest.mark.component
+
 FIXTURES = Path(__file__).resolve().parents[1] / "samples/m1"
 
 
