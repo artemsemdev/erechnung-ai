@@ -15,9 +15,39 @@ jobs:
   repository-checks:
     name: Repository checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: make check
-      - run: python3 -m py_compile scripts/fetch_reference_samples.py
+          fetch-depth: 0
+      - name: Scan Git history for secrets
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          scan_dir=$(mktemp -d "$RUNNER_TEMP/gitleaks.XXXXXX")
+          trap 'rm -rf -- "$scan_dir"' EXIT
+          archive="$scan_dir/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            --output "$archive"
+          printf '%s  %s\n' "$GITLEAKS_SHA256" "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$scan_dir" gitleaks
+          "$scan_dir/gitleaks" git --redact --log-opts=--all
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.13"
+          enable-cache: false
+      - name: Check formatting, types, and unit tests
+        run: make check test
+      - name: Audit locked runtime dependencies
+        run: |
+          requirements=$(mktemp "$RUNNER_TEMP/erechnung-runtime.XXXXXX")
+          trap 'rm -f -- "$requirements"' EXIT
+          uv export --locked --no-dev --no-emit-project --output-file "$requirements"
+          uv run --locked pip-audit --strict --disable-pip --require-hashes \
+            --cache-dir "$RUNNER_TEMP/pip-audit" -r "$requirements"

@@ -3,7 +3,7 @@ repos:
     hooks:
       - id: repository-checks
         name: Repository checks
-        entry: make check
+        entry: make check test
         language: system
         pass_filenames: false
         always_run: true
