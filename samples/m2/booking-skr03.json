@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "revision": "synthetic-skr03-v1",
+  "chart": "SKR03",
+  "rules": [
+    {
+      "id": "synthetic-office-standard",
+      "supplier_key": "vat:DE000000001",
+      "supplier_alias": "Musterwerk Bürobedarf",
+      "vat_rate": "19",
+      "primary": {"id": "office", "account": "9901", "contra_account": "9911", "tax_key": "91", "cost_center": "OFFICE"},
+      "alternatives": [
+        {"id": "service", "account": "9902", "contra_account": "9911", "tax_key": "91", "cost_center": "SERVICE"}
+      ]
+    }
+  ]
+}

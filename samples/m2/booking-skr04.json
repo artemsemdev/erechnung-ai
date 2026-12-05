@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "revision": "synthetic-skr04-v1",
+  "chart": "SKR04",
+  "rules": [
+    {
+      "id": "synthetic-workshop-standard",
+      "supplier_key": "vat:DE000000002",
+      "supplier_alias": "Donaublick Werkstatt",
+      "vat_rate": "19",
+      "primary": {"id": "workshop", "account": "8891", "contra_account": "8892", "tax_key": "92", "cost_center": "WORKSHOP"}
+    }
+  ]
+}
