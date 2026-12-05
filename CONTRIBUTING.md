@@ -6,7 +6,7 @@ Choose an open issue whose prerequisites are resolved, or file an issue with the
 2. With pre-commit installed, run `pre-commit install` once. Run `make check` before opening the PR. Repeat the reference validation when changing sample artifacts or their inputs.
 3. Use a Conventional Commit PR title and link the issue. Complete Problem, Change, Eval impact, Risk and Rollback. Link the matching evaluation run for prompt, model or review-threshold changes.
 4. Include an ADR in the PR for architecture changes. Update the scope or acceptance checklist when delivery expectations change.
-5. Squash-merge after required checks pass. If issues were merged into a milestone integration branch, open one milestone PR into protected `main`. Use the [branching and release ADR](docs/adr/000-branching-strategy.md) for patches to a shipped release line.
+5. Squash-merge issue PRs after their checks pass. When delivering a milestone from its integration branch, open one PR into protected `main` and use **Create a merge commit** after required checks pass. The merge retains the issue commits and their original SHAs. [Branching and release ADR](docs/adr/000-branching-strategy.md) · [M1 delivery history](docs/m1-delivery-history.md)
 
 ## Test-driven changes
 
