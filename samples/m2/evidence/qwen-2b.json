@@ -1,0 +1,1860 @@
+{
+  "model": "qwen3-vl:2b-instruct-q4_K_M",
+  "model_digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+  "prompt_sha256": "802b46d04e48d97046db53f8ac9bab0676d4a796d91c9727d5382a474fc578a1",
+  "dataset_sha256": "db9232ecea2fb595a80168e5d6e40ea2ccff6fc30287e6652f441533d59ca364",
+  "evaluator_sha256": "2150352176a16e651a9ff292e868f79bba5249d355c16bc64afb462979279fb2",
+  "machine": "x86_64",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "sampled_peak_runtime_mib": 4420.608,
+  "cases": [
+    {
+      "id": "dev-clear",
+      "split": "development",
+      "lane": "text_pdf",
+      "duration_ms": 0.116,
+      "status": "ready_for_review",
+      "reason": "TEXT_EVIDENCE_AVAILABLE",
+      "baseline_status": "ready_for_review",
+      "baseline_reason": "TEXT_EVIDENCE_AVAILABLE",
+      "text": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": "Musterwerk Bürobedarf",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-001",
+            "expected_page": 1,
+            "candidate": "SYN-M2-001",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-01",
+            "expected_page": 1,
+            "candidate": "2026-03-01",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "126.00",
+            "expected_page": 1,
+            "candidate": "126.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "23.94",
+            "expected_page": 1,
+            "candidate": "23.94",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": "149.94",
+            "expected_page": 1,
+            "candidate": "149.94",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": "Musterwerk Bürobedarf",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-001",
+            "expected_page": 1,
+            "candidate": "SYN-M2-001",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-01",
+            "expected_page": 1,
+            "candidate": "2026-03-01",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "126.00",
+            "expected_page": 1,
+            "candidate": "126.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "23.94",
+            "expected_page": 1,
+            "candidate": "23.94",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": "149.94",
+            "expected_page": 1,
+            "candidate": "149.94",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      }
+    },
+    {
+      "id": "dev-multipage",
+      "split": "development",
+      "lane": "text_pdf",
+      "duration_ms": 0.116,
+      "status": "ready_for_review",
+      "reason": "TEXT_EVIDENCE_AVAILABLE",
+      "baseline_status": "ready_for_review",
+      "baseline_reason": "TEXT_EVIDENCE_AVAILABLE",
+      "text": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": "Musterwerk Bürobedarf",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-002",
+            "expected_page": 1,
+            "candidate": "SYN-M2-002",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-02",
+            "expected_page": 1,
+            "candidate": "2026-03-02",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "132.00",
+            "expected_page": 2,
+            "candidate": "132.00",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "25.08",
+            "expected_page": 2,
+            "candidate": "25.08",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": "157.08",
+            "expected_page": 2,
+            "candidate": "157.08",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 2,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": "Musterwerk Bürobedarf",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-002",
+            "expected_page": 1,
+            "candidate": "SYN-M2-002",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-02",
+            "expected_page": 1,
+            "candidate": "2026-03-02",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "132.00",
+            "expected_page": 2,
+            "candidate": "132.00",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "25.08",
+            "expected_page": 2,
+            "candidate": "25.08",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": "157.08",
+            "expected_page": 2,
+            "candidate": "157.08",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 2,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      }
+    },
+    {
+      "id": "dev-scan",
+      "split": "development",
+      "lane": "scan",
+      "duration_ms": 86270.447,
+      "status": "needs_review",
+      "reason": "MODEL_FIELDS_INCOMPLETE",
+      "baseline_status": "needs_fallback",
+      "baseline_reason": "INSUFFICIENT_DIGITAL_TEXT",
+      "text": {
+        "checks": 8,
+        "exact_value": 0,
+        "exact_value_and_page": 0,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-003",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "issue_date": {
+            "expected": "2026-03-03",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "138.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "26.22",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "164.22",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 1,
+        "exact_value_and_page": 1,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-003",
+            "expected_page": 1,
+            "candidate": "SYN-M2-003",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-03",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "138.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "26.22",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "164.22",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      }
+    },
+    {
+      "id": "dev-rotated",
+      "split": "development",
+      "lane": "scan",
+      "duration_ms": 65425.358,
+      "status": "needs_review",
+      "reason": "MODEL_EVIDENCE_INVALID",
+      "baseline_status": "needs_fallback",
+      "baseline_reason": "INSUFFICIENT_DIGITAL_TEXT",
+      "text": {
+        "checks": 8,
+        "exact_value": 0,
+        "exact_value_and_page": 0,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-004",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "issue_date": {
+            "expected": "2026-03-04",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "144.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "27.36",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "171.36",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 0,
+        "exact_value_and_page": 0,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-004",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "issue_date": {
+            "expected": "2026-03-04",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "144.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "27.36",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "171.36",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      }
+    },
+    {
+      "id": "dev-low-contrast",
+      "split": "development",
+      "lane": "scan",
+      "duration_ms": 83579.557,
+      "status": "needs_review",
+      "reason": "MODEL_FIELDS_INCOMPLETE",
+      "baseline_status": "needs_fallback",
+      "baseline_reason": "INSUFFICIENT_DIGITAL_TEXT",
+      "text": {
+        "checks": 8,
+        "exact_value": 0,
+        "exact_value_and_page": 0,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-005",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "issue_date": {
+            "expected": "2026-03-05",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "150.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "28.50",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "178.50",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 1,
+        "exact_value_and_page": 1,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-005",
+            "expected_page": 1,
+            "candidate": "SYN-M2-005",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-05",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "150.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "28.50",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "178.50",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      }
+    },
+    {
+      "id": "dev-missing",
+      "split": "development",
+      "lane": "text_pdf",
+      "duration_ms": 76641.798,
+      "status": "needs_review",
+      "reason": "MODEL_FIELDS_INCOMPLETE",
+      "baseline_status": "needs_fallback",
+      "baseline_reason": "INSUFFICIENT_DIGITAL_TEXT",
+      "text": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": "Musterwerk Bürobedarf",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-006",
+            "expected_page": 1,
+            "candidate": "SYN-M2-006",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-06",
+            "expected_page": 1,
+            "candidate": "2026-03-06",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "156.00",
+            "expected_page": 1,
+            "candidate": "156.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "29.64",
+            "expected_page": 1,
+            "candidate": "29.64",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": null,
+            "expected_page": null,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Musterwerk Bürobedarf",
+            "expected_page": 1,
+            "candidate": "Musterwerk Bürobedarf",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-006",
+            "expected_page": 1,
+            "candidate": "SYN-M2-006",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-06",
+            "expected_page": 1,
+            "candidate": "2026-03-06",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "156.00",
+            "expected_page": 1,
+            "candidate": "156.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "29.64",
+            "expected_page": 1,
+            "candidate": "29.64",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": null,
+            "expected_page": null,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-clear",
+      "split": "held-out",
+      "lane": "text_pdf",
+      "duration_ms": 0.127,
+      "status": "ready_for_review",
+      "reason": "TEXT_EVIDENCE_AVAILABLE",
+      "baseline_status": "ready_for_review",
+      "baseline_reason": "TEXT_EVIDENCE_AVAILABLE",
+      "text": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": "Donaublick Werkstatt",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-007",
+            "expected_page": 1,
+            "candidate": "SYN-M2-007",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-07",
+            "expected_page": 1,
+            "candidate": "2026-03-07",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "162.00",
+            "expected_page": 1,
+            "candidate": "162.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "30.78",
+            "expected_page": 1,
+            "candidate": "30.78",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": "192.78",
+            "expected_page": 1,
+            "candidate": "192.78",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": "Donaublick Werkstatt",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-007",
+            "expected_page": 1,
+            "candidate": "SYN-M2-007",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-07",
+            "expected_page": 1,
+            "candidate": "2026-03-07",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "162.00",
+            "expected_page": 1,
+            "candidate": "162.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "30.78",
+            "expected_page": 1,
+            "candidate": "30.78",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": "192.78",
+            "expected_page": 1,
+            "candidate": "192.78",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-multipage",
+      "split": "held-out",
+      "lane": "text_pdf",
+      "duration_ms": 0.11,
+      "status": "ready_for_review",
+      "reason": "TEXT_EVIDENCE_AVAILABLE",
+      "baseline_status": "ready_for_review",
+      "baseline_reason": "TEXT_EVIDENCE_AVAILABLE",
+      "text": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": "Donaublick Werkstatt",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-008",
+            "expected_page": 1,
+            "candidate": "SYN-M2-008",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-08",
+            "expected_page": 1,
+            "candidate": "2026-03-08",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "168.00",
+            "expected_page": 2,
+            "candidate": "168.00",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "31.92",
+            "expected_page": 2,
+            "candidate": "31.92",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": "199.92",
+            "expected_page": 2,
+            "candidate": "199.92",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 2,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": "Donaublick Werkstatt",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-008",
+            "expected_page": 1,
+            "candidate": "SYN-M2-008",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-08",
+            "expected_page": 1,
+            "candidate": "2026-03-08",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "168.00",
+            "expected_page": 2,
+            "candidate": "168.00",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "31.92",
+            "expected_page": 2,
+            "candidate": "31.92",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": "199.92",
+            "expected_page": 2,
+            "candidate": "199.92",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 2,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 2,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-scan",
+      "split": "held-out",
+      "lane": "scan",
+      "duration_ms": 58857.767,
+      "status": "needs_review",
+      "reason": "MODEL_FIELDS_INCOMPLETE",
+      "baseline_status": "needs_fallback",
+      "baseline_reason": "INSUFFICIENT_DIGITAL_TEXT",
+      "text": {
+        "checks": 8,
+        "exact_value": 0,
+        "exact_value_and_page": 0,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-009",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "issue_date": {
+            "expected": "2026-03-09",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "174.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "33.06",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "207.06",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 1,
+        "exact_value_and_page": 1,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-009",
+            "expected_page": 1,
+            "candidate": "SYN-M2-009",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-09",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "174.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "33.06",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "207.06",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-rotated",
+      "split": "held-out",
+      "lane": "scan",
+      "duration_ms": 89465.034,
+      "status": "needs_review",
+      "reason": "MODEL_EVIDENCE_INVALID",
+      "baseline_status": "needs_fallback",
+      "baseline_reason": "INSUFFICIENT_DIGITAL_TEXT",
+      "text": {
+        "checks": 8,
+        "exact_value": 0,
+        "exact_value_and_page": 0,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-010",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "issue_date": {
+            "expected": "2026-03-10",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "180.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "34.20",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "214.20",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 0,
+        "exact_value_and_page": 0,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-010",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "issue_date": {
+            "expected": "2026-03-10",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "180.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "34.20",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "214.20",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-annotation",
+      "split": "held-out",
+      "lane": "scan",
+      "duration_ms": 59177.862,
+      "status": "needs_review",
+      "reason": "MODEL_FIELDS_INCOMPLETE",
+      "baseline_status": "needs_fallback",
+      "baseline_reason": "INSUFFICIENT_DIGITAL_TEXT",
+      "text": {
+        "checks": 8,
+        "exact_value": 0,
+        "exact_value_and_page": 0,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-011",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "issue_date": {
+            "expected": "2026-03-11",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "186.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "35.34",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "221.34",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 1,
+        "exact_value_and_page": 1,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-011",
+            "expected_page": 1,
+            "candidate": "SYN-M2-011",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-11",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "net": {
+            "expected": "186.00",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "tax": {
+            "expected": "35.34",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "gross": {
+            "expected": "221.34",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": false,
+            "correct_value_and_page": false
+          }
+        }
+      }
+    },
+    {
+      "id": "hold-ambiguous",
+      "split": "held-out",
+      "lane": "text_pdf",
+      "duration_ms": 0.133,
+      "status": "needs_review",
+      "reason": "CONFLICTING_TEXT_EVIDENCE",
+      "baseline_status": "needs_review",
+      "baseline_reason": "CONFLICTING_TEXT_EVIDENCE",
+      "text": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": "Donaublick Werkstatt",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-012",
+            "expected_page": 1,
+            "candidate": "SYN-M2-012",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-12",
+            "expected_page": 1,
+            "candidate": "2026-03-12",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "192.00",
+            "expected_page": 1,
+            "candidate": "192.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "36.48",
+            "expected_page": 1,
+            "candidate": "36.48",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": null,
+            "expected_page": null,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      },
+      "model": {
+        "checks": 8,
+        "exact_value": 8,
+        "exact_value_and_page": 8,
+        "false_ready": false,
+        "fields": {
+          "supplier": {
+            "expected": "Donaublick Werkstatt",
+            "expected_page": 1,
+            "candidate": "Donaublick Werkstatt",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "invoice_id": {
+            "expected": "SYN-M2-012",
+            "expected_page": 1,
+            "candidate": "SYN-M2-012",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "issue_date": {
+            "expected": "2026-03-12",
+            "expected_page": 1,
+            "candidate": "2026-03-12",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "currency": {
+            "expected": "EUR",
+            "expected_page": 1,
+            "candidate": "EUR",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "net": {
+            "expected": "192.00",
+            "expected_page": 1,
+            "candidate": "192.00",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "tax": {
+            "expected": "36.48",
+            "expected_page": 1,
+            "candidate": "36.48",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "gross": {
+            "expected": null,
+            "expected_page": null,
+            "candidate": null,
+            "candidate_page": null,
+            "correct_value": true,
+            "correct_value_and_page": true
+          },
+          "iban": {
+            "expected": "DE79000000001234567890",
+            "expected_page": 1,
+            "candidate": "DE79000000001234567890",
+            "candidate_page": 1,
+            "correct_value": true,
+            "correct_value_and_page": true
+          }
+        }
+      }
+    }
+  ]
+}
