@@ -128,7 +128,53 @@ def main(argv: list[str] | None = None) -> int:
     visual.add_argument("--inference-socket", type=Path, required=True)
     visual.add_argument("--model", required=True)
     visual.add_argument("--model-digest", required=True)
+    accounts = actions.add_parser(
+        "create-review-accounts", help="Provision two local AP pilot accounts."
+    )
+    accounts.add_argument("--output", type=Path, required=True)
+    accounts.add_argument("--reviewer", type=_source_label, required=True)
+    accounts.add_argument("--operator", type=_source_label, required=True)
+    review = actions.add_parser("serve-review", help="Start the local AP review UI.")
+    review.add_argument(
+        "--store", type=Path, default=Path(".local/pilot/admission.sqlite3")
+    )
+    review.add_argument("--accounts", type=Path, required=True)
+    review.add_argument("--booking-mapping", type=Path, required=True)
+    review.add_argument("--supplier-master", type=Path)
+    review.add_argument("--policy-version", default="m2-v1")
+    review.add_argument("--port", type=int, default=8765)
+    review.add_argument("--inference-socket", type=Path)
+    review.add_argument("--model")
+    review.add_argument("--model-digest")
     args = parser.parse_args(argv)
+
+    if args.action in {"create-review-accounts", "serve-review"}:
+        try:
+            from .pilot.serve import provision_accounts, serve
+        except ImportError:
+            return _report_error("REVIEW_EXTRA_MISSING", "Install the review extra.")
+        try:
+            if args.action == "create-review-accounts":
+                provision_accounts(args.output, args.reviewer, args.operator)
+            else:
+                options = (args.inference_socket, args.model, args.model_digest)
+                if any(options) and not all(options):
+                    raise ValueError("Provide the complete inference profile.")
+                runtime = UnixOllama(*options) if all(options) else None
+                serve(
+                    args.store,
+                    args.booking_mapping,
+                    args.accounts,
+                    args.supplier_master,
+                    version=args.policy_version,
+                    port=args.port,
+                    runtime=runtime,
+                )
+        except (OSError, ValueError):
+            return _report_error(
+                "REVIEW_CONFIG_INVALID", "Check the local pilot configuration."
+            )
+        return 0
 
     if args.action in {"admit", "process", "extract-text", "extract-visual"}:
         try:
