@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "erechnung-ai · Inbound security · planned M2",
+    "locale": "en",
+    "output": ".local/architecture/invoice-security.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/artemsemdev/erechnung-ai",
+      "revision": "598e0f787dea27c9ffcf113d965867a723ece431"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "supplier",
+      "type": "external",
+      "label": "Supplier file",
+      "sublabel": "Untrusted bytes",
+      "pos": [36, 105],
+      "size": [145, 62],
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 7 }]
+    },
+    {
+      "id": "admission",
+      "type": "security",
+      "label": "File admission",
+      "sublabel": "Type · size · receipt",
+      "pos": [244, 105],
+      "size": [172, 62],
+      "explanation": "Accept supported envelopes and hand a single bounded file to the worker. Create a receipt only for a complete captured original.",
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 32, "end_line": 33 }]
+    },
+    {
+      "id": "originals",
+      "type": "database",
+      "label": "Restricted originals",
+      "sublabel": "Bytes · SHA-256",
+      "pos": [232, 260],
+      "size": [196, 62],
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 32 }]
+    },
+    {
+      "id": "screening",
+      "type": "security",
+      "label": "Local scanner",
+      "sublabel": "Before full parsing",
+      "pos": [515, 105],
+      "size": [163, 62],
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 33 }]
+    },
+    {
+      "id": "processing",
+      "type": "backend",
+      "label": "Document processing",
+      "sublabel": "Validate XML or render PDF",
+      "pos": [802, 105],
+      "size": [204, 62],
+      "explanation": "Parse and validate structured invoices deterministically. Render or OCR visual input within resource ceilings and return controlled derivatives with provenance.",
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 33, "end_line": 36 }]
+    },
+    {
+      "id": "intake-hold",
+      "type": "security",
+      "label": "Quarantine or defer",
+      "sublabel": "Reason · operator action",
+      "pos": [505, 260],
+      "size": [183, 62],
+      "explanation": "Quarantine material that merits a security hold. Defer when a dependency is unavailable, including stale scanner signatures. Reprocessing is an explicit operator action through the intake checks.",
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 46, "end_line": 56 }]
+    },
+    {
+      "id": "derivatives",
+      "type": "backend",
+      "label": "Visual evidence",
+      "sublabel": "Bounded raster or text",
+      "pos": [802, 260],
+      "size": [204, 62],
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 34 }, { "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 40 }]
+    },
+    {
+      "id": "local-model",
+      "type": "backend",
+      "label": "Local visual model",
+      "sublabel": "One invoice · no tools",
+      "pos": [493, 435],
+      "size": [204, 62],
+      "explanation": "Read only the admitted derivative from the private inference transport. Propose field candidates and evidence within a versioned schema. The runtime has no access to other invoices, external network or financial actions.",
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 38, "end_line": 42 }]
+    },
+    {
+      "id": "schema-check",
+      "type": "security",
+      "label": "Candidate validation",
+      "sublabel": "Schema · provenance",
+      "pos": [802, 435],
+      "size": [204, 62],
+      "explanation": "Check the schema and field evidence, including the current file, page and region. Route invalid or ambiguous output to review.",
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 42 }]
+    },
+    {
+      "id": "approval",
+      "type": "frontend",
+      "label": "Review & approval",
+      "sublabel": "Domain checks · revision",
+      "pos": [802, 568],
+      "size": [204, 62],
+      "explanation": "Keep the server-side business and security checks authoritative. A held invoice cannot be approved or exported. An authorized approval applies to a specific invoice revision.",
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 50, "end_line": 56 }]
+    },
+    {
+      "id": "booking-export",
+      "type": "external",
+      "label": "DATEV handoff",
+      "sublabel": "Approved EXTF",
+      "pos": [822, 720],
+      "size": [164, 62],
+      "sources": [{ "path": "docs/decisions/0006-untrusted-invoice-processing.md", "line": 54 }]
+    }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Company-managed pilot host", "wraps": ["admission", "originals", "screening", "processing", "intake-hold", "derivatives", "local-model", "schema-check", "approval"] },
+    { "kind": "security-group", "label": "Unprivileged workers · egress denied", "wraps": ["screening", "processing"] },
+    { "kind": "security-group", "label": "Private inference runtime", "wraps": ["local-model"] }
+  ],
+  "connections": [
+    { "id": "submit", "from": "supplier", "to": "admission", "variant": "emphasis" },
+    { "id": "retain-original", "from": "admission", "to": "originals", "label": "Complete capture" },
+    { "id": "screen", "from": "admission", "to": "screening", "label": "One bounded file", "variant": "security" },
+    { "id": "parse", "from": "screening", "to": "processing", "label": "Screen passed", "variant": "security" },
+    { "id": "hold", "from": "screening", "to": "intake-hold", "label": "Hit or unavailable", "variant": "security" },
+    { "id": "hold-processing", "from": "processing", "to": "intake-hold", "label": "Unsafe or limited", "variant": "security" },
+    { "id": "structured-result", "from": "processing", "to": "approval", "label": "Validated XML fields", "fromSide": "right", "toSide": "right" },
+    { "id": "visual-result", "from": "processing", "to": "derivatives", "label": "Visual lane" },
+    { "id": "visual-fallback", "from": "derivatives", "to": "local-model", "label": "If text is insufficient" },
+    { "id": "text-candidates", "from": "derivatives", "to": "schema-check", "label": "Text candidates" },
+    { "id": "model-candidates", "from": "local-model", "to": "schema-check", "label": "Candidate JSON" },
+    { "id": "review-candidates", "from": "schema-check", "to": "approval", "label": "Fields with evidence" },
+    { "id": "controlled-export", "from": "approval", "to": "booking-export", "label": "Current, clear approval", "variant": "emphasis" }
+  ]
+}
