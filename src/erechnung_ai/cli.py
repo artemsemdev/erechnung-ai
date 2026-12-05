@@ -1,0 +1,105 @@
+"""A local file submission entry point for the structured intake slice."""
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+from pathlib import Path
+from typing import Final
+
+from pydantic import ValidationError
+
+from .bank import SupplierMaster
+from .classify import MAX_DOCUMENT_BYTES
+from .intake import StructuredIntake
+from .models import Disposition
+from .store import IntakeStore
+from .validators import JavaValidator
+
+EXIT_CODES: Final = {
+    Disposition.ACCEPTED: 0,
+    Disposition.NEEDS_REVIEW: 2,
+    Disposition.BLOCKED: 3,
+    Disposition.UNSUPPORTED: 4,
+}
+
+
+def _source_label(value: str) -> str:
+    if not re.fullmatch(r"[a-zA-Z0-9._-]{1,64}", value):
+        raise argparse.ArgumentTypeError(
+            "Use a source label of 1–64 letters, digits, dots or dashes."
+        )
+    return value
+
+
+def _positive_timeout(value: str) -> float:
+    try:
+        timeout = float(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("Use a timeout in seconds.") from error
+    if not 0 < timeout <= 120:
+        raise argparse.ArgumentTypeError(
+            "Use a timeout of more than 0 and at most 120 seconds."
+        )
+    return timeout
+
+
+def _report_error(code: str, message: str) -> int:
+    print(
+        json.dumps({"schema_version": 1, "error": {"code": code, "message": message}}),
+        file=sys.stderr,
+    )
+    return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="erechnung-ai")
+    actions = parser.add_subparsers(dest="action", required=True)
+    ingest = actions.add_parser("ingest", help="Submit one local invoice file.")
+    ingest.add_argument("invoice", type=Path)
+    ingest.add_argument(
+        "--store", type=Path, default=Path(".local/intake/invoices.sqlite3")
+    )
+    ingest.add_argument("--validators", type=Path, default=Path(".local/validators"))
+    ingest.add_argument("--supplier-master", type=Path)
+    ingest.add_argument("--source", type=_source_label, default="drop-folder")
+    ingest.add_argument("--validator-timeout", type=_positive_timeout, default=30.0)
+    args = parser.parse_args(argv)
+
+    try:
+        if not args.invoice.is_file():
+            raise OSError("Not a regular file.")
+        with args.invoice.open("rb") as stream:
+            payload = stream.read(MAX_DOCUMENT_BYTES + 1)
+    except OSError:
+        return _report_error("READ_FAILED", "Could not read the selected invoice file.")
+    if len(payload) > MAX_DOCUMENT_BYTES:
+        return _report_error(
+            "DOCUMENT_TOO_LARGE", "The selected file exceeds the intake limit."
+        )
+
+    try:
+        master = (
+            SupplierMaster.model_validate_json(args.supplier_master.read_bytes())
+            if args.supplier_master is not None
+            else None
+        )
+    except (OSError, ValidationError):
+        return _report_error(
+            "SUPPLIER_MASTER_INVALID", "Could not load a valid supplier master."
+        )
+
+    try:
+        service = StructuredIntake(
+            IntakeStore(args.store),
+            JavaValidator(args.validators, timeout=args.validator_timeout),
+            master,
+        )
+        result = service.ingest(payload, args.source)
+    except (OSError, sqlite3.Error):
+        return _report_error(
+            "INTAKE_IO_FAILED", "Could not complete local intake storage."
+        )
+    print(result.model_dump_json())
+    return EXIT_CODES[result.disposition]

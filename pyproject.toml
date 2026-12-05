@@ -10,6 +10,9 @@ dependencies = [
   "pypdf>=7.0,<8",
 ]
 
+[project.scripts]
+erechnung-ai = "erechnung_ai.cli:main"
+
 [dependency-groups]
 dev = [
   "mypy>=1.15,<3",

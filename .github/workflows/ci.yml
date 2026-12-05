@@ -51,3 +51,11 @@ jobs:
           uv export --locked --no-dev --no-emit-project --output-file "$requirements"
           uv run --locked pip-audit --strict --disable-pip --require-hashes \
             --cache-dir "$RUNNER_TEMP/pip-audit" -r "$requirements"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Provision pinned validators and FeRD fixture
+        run: make fetch-validators fetch-samples PYTHON='uv run --locked python'
+      - name: Run structured intake integration tests
+        run: make test-integration

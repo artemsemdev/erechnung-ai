@@ -1,6 +1,6 @@
 # German invoice acceptance cases
 
-**Status.** Planned cases. Fixture IDs, expected values, file hashes and results are attached as the cases are implemented. The matrix describes application dispositions. A tax adviser reviews any customer-specific booking treatment.
+**Status.** The [synthetic M1 manifest](../samples/m1/manifest.json) records fixture IDs, SHA-256 hashes, expected values and application dispositions. The synthetic cases exercise application policy with a stub validator. Real conformance is exercised separately against the official cases. Customer-specific booking dispositions require an adviser review.
 
 | Case | Expected pilot behavior | Test evidence |
 | --- | --- | --- |
