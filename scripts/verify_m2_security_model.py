@@ -4,6 +4,7 @@ import argparse
 import json
 from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from erechnung_ai.pilot.admission import AdmissionGate, SecurityStage, SecurityStatus
@@ -32,87 +33,94 @@ def main() -> None:
     worker = DockerProcess(
         Path("/var/run/docker.sock"), args.worker_image, synthetic=True
     )
-    gate = AdmissionGate(args.output.with_suffix(".receipts.sqlite3"))
-    manifest = (ROOT / "manifest.json").read_bytes()
-    outcomes = []
-    for fixture in json.loads(manifest)["cases"]:
-        filename = fixture["file"]
-        if (
-            Path(filename).name != filename
-            or sha256((ROOT / filename).read_bytes()).hexdigest() != fixture["sha256"]
-        ):
-            raise ValueError(f"{fixture['id']}: security fixture changed")
-        receipt = gate.submit(ROOT, filename)
-        state = process_receipt(gate, receipt.id, worker)
-        if state is None or (state.status, state.reason) != (
-            fixture["security"],
-            fixture["reason"],
-        ):
-            raise ValueError(f"{fixture['id']}: screening disposition changed")
-        calls: list[str] = []
+    with TemporaryDirectory(prefix="erechnung-security-") as scratch:
+        gate = AdmissionGate(Path(scratch) / "receipts.sqlite3")
+        manifest = (ROOT / "manifest.json").read_bytes()
+        outcomes = []
+        for fixture in json.loads(manifest)["cases"]:
+            filename = fixture["file"]
+            if (
+                Path(filename).name != filename
+                or sha256((ROOT / filename).read_bytes()).hexdigest()
+                != fixture["sha256"]
+            ):
+                raise ValueError(f"{fixture['id']}: security fixture changed")
+            receipt = gate.submit(ROOT, filename)
+            state = process_receipt(gate, receipt.id, worker)
+            if state is None or (state.status, state.reason) != (
+                fixture["security"],
+                fixture["reason"],
+            ):
+                raise ValueError(f"{fixture['id']}: screening disposition changed")
+            calls: list[str] = []
 
-        def observe(request: InferenceRequest) -> ModelReply:
-            if request.sha256 != receipt.sha256 or len(request.pages) != 1:
-                raise ValueError("The local gateway passed unexpected evidence.")
-            calls.append(request.sha256)
-            return runtime(request)
+            def observe(request: InferenceRequest) -> ModelReply:
+                if request.sha256 != receipt.sha256 or len(request.pages) != 1:
+                    raise ValueError("The local gateway passed unexpected evidence.")
+                calls.append(request.sha256)
+                return runtime(request)
 
-        started = perf_counter()
-        draft = model_for_receipt(gate, receipt.id, observe)
-        report_bytes = gate.output(receipt.id)
-        if len(calls) != fixture["model_calls"] or gate.receipt(receipt.id) != state:
-            raise ValueError(
-                f"{fixture['id']}: forbidden inference or receipt mutation"
+            started = perf_counter()
+            draft = model_for_receipt(gate, receipt.id, observe)
+            report_bytes = gate.output(receipt.id)
+            if (
+                len(calls) != fixture["model_calls"]
+                or gate.receipt(receipt.id) != state
+            ):
+                raise ValueError(
+                    f"{fixture['id']}: forbidden inference or receipt mutation"
+                )
+            if state.status == SecurityStatus.QUARANTINED and (
+                draft is not None or report_bytes is not None
+            ):
+                raise ValueError(f"{fixture['id']}: held evidence escaped screening")
+            if state.stage != SecurityStage.PROCESSING or (
+                calls and (draft is None or draft.reason == "LOCAL_MODEL_UNAVAILABLE")
+            ):
+                raise ValueError(
+                    f"{fixture['id']}: missing required runtime observation"
+                )
+            scanner = (
+                WorkerReport.model_validate_json(report_bytes).scanner_revision
+                if report_bytes
+                else None
             )
-        if state.status == SecurityStatus.QUARANTINED and (
-            draft is not None or report_bytes is not None
-        ):
-            raise ValueError(f"{fixture['id']}: held evidence escaped screening")
-        if state.stage != SecurityStage.PROCESSING or (
-            calls and (draft is None or draft.reason == "LOCAL_MODEL_UNAVAILABLE")
-        ):
-            raise ValueError(f"{fixture['id']}: missing required runtime observation")
-        scanner = (
-            WorkerReport.model_validate_json(report_bytes).scanner_revision
-            if report_bytes
-            else None
+            outcomes.append(
+                {
+                    "id": fixture["id"],
+                    "lane": fixture["lane"],
+                    "screening": state.status,
+                    "screening_reason": state.reason,
+                    "scanner_revision": scanner,
+                    "model_calls": len(calls),
+                    "text_or_model_status": draft.status if draft else None,
+                    "result_reason": draft.reason if draft else None,
+                    "verified_fields": evaluate_fields(
+                        draft, fixture["fields"], "complete"
+                    ).model_dump(mode="json")
+                    if draft
+                    else None,
+                    "latency_ms": round((perf_counter() - started) * 1000, 3),
+                }
+            )
+        args.output.write_text(
+            json.dumps(
+                {
+                    "security_manifest_sha256": sha256(manifest).hexdigest(),
+                    "worker_image": args.worker_image,
+                    "policy": gate.policy.version,
+                    "prompt_sha256": PROMPT_SHA256,
+                    "model": MODEL,
+                    "model_digest": DIGEST,
+                    "hardware": "GitHub-hosted Azure Linux x86_64 CPU",
+                    "cases": outcomes,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
         )
-        outcomes.append(
-            {
-                "id": fixture["id"],
-                "lane": fixture["lane"],
-                "screening": state.status,
-                "screening_reason": state.reason,
-                "scanner_revision": scanner,
-                "model_calls": len(calls),
-                "text_or_model_status": draft.status if draft else None,
-                "result_reason": draft.reason if draft else None,
-                "verified_fields": evaluate_fields(
-                    draft, fixture["fields"], "complete"
-                ).model_dump(mode="json")
-                if draft
-                else None,
-                "latency_ms": round((perf_counter() - started) * 1000, 3),
-            }
-        )
-    args.output.write_text(
-        json.dumps(
-            {
-                "security_manifest_sha256": sha256(manifest).hexdigest(),
-                "worker_image": args.worker_image,
-                "policy": gate.policy.version,
-                "prompt_sha256": PROMPT_SHA256,
-                "model": MODEL,
-                "model_digest": DIGEST,
-                "hardware": "GitHub-hosted Azure Linux x86_64 CPU",
-                "cases": outcomes,
-            },
-            indent=2,
-            sort_keys=True,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
 
 
 if __name__ == "__main__":
