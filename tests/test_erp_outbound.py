@@ -36,8 +36,8 @@ def test_fictional_erp_golden_includes_mixed_rates_allowance_and_rounding() -> N
             "line_id",
         ),
         (
-            b"2026-03-24;EUR;Beispielhandel GmbH;Beispielweg 5;20095;Hamburg;2;",
-            b"2026-03-25;EUR;Beispielhandel GmbH;Beispielweg 5;20095;Hamburg;2;",
+            b"2026-03-24;EUR;2026-03-09;Beispielhandel GmbH;Beispielweg 5;20095;Hamburg;2;",
+            b"2026-03-25;EUR;2026-03-09;Beispielhandel GmbH;Beispielweg 5;20095;Hamburg;2;",
             3,
             "due_date",
         ),

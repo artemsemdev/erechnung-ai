@@ -5,7 +5,7 @@ The default profile is a fictional local ERP export for domestic EUR invoices of
 | Field | Contract |
 | --- | --- |
 | `invoice_id`, `line_id` | 1–35 ASCII characters from letters, numbers, `_`, `.`, `/` and `-`. Start with a letter or number. Line IDs are unique case-insensitively within each invoice. |
-| `issue_date`, `due_date` | ISO calendar dates. Due date follows or equals issue date. |
+| `delivery_date`, `issue_date`, `due_date` | ISO calendar dates. Delivery is on or before issue. Due date follows or equals issue date. |
 | `currency` | `EUR`. |
 | `buyer_name`, `buyer_street`, `buyer_postcode`, `buyer_city` | Required German address. Postcode has five digits. Display fields are at most 100 printable Windows-1252 characters. |
 | `description`, `quantity`, `unit_price` | Line label, positive quantity in `C62` units and nonnegative EUR net price. Quantities and prices use up to four decimal places. |

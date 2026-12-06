@@ -58,6 +58,7 @@ class _Header(Contract):
     invoice_id: Identifier
     issue_date: date
     due_date: date
+    delivery_date: date
     currency: Literal["EUR"]
     buyer_name: Label
     buyer_street: Label
@@ -66,7 +67,7 @@ class _Header(Contract):
     allowance: Money
     allowance_rate: Rate | None
 
-    @field_validator("issue_date", "due_date", mode="before")
+    @field_validator("issue_date", "due_date", "delivery_date", mode="before")
     @classmethod
     def iso_date(cls, value: str) -> str:
         if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
@@ -115,6 +116,7 @@ class OutboundInvoice(Contract):
     schema_version: Literal[1] = 1
     profile_revision: str
     rows: tuple[int, ...]
+    delivery_date: date
     seller_address: Address
     buyer_address: Address
     allowance_rate: Rate | None
@@ -156,6 +158,8 @@ def _parse_row(raw: dict[str, str], number: int) -> _Row:
         raise ErpError("INVALID_FIELD", number, field) from None
     if result.due_date < result.issue_date:
         raise ErpError("DUE_BEFORE_ISSUE", number, "due_date")
+    if result.delivery_date > result.issue_date:
+        raise ErpError("DELIVERY_AFTER_ISSUE", number, "delivery_date")
     if bool(result.allowance) != bool(result.allowance_rate):
         raise ErpError("ALLOWANCE_RATE_REQUIRED", number, "allowance_rate")
     return result
@@ -218,6 +222,7 @@ def _invoice(group: list[tuple[int, _Row]], profile: ErpProfile) -> OutboundInvo
         raise ErpError("UNSUPPORTED_TOTAL", number, "quantity")
     return OutboundInvoice(
         rows=tuple(row for row, _ in group),
+        delivery_date=header.delivery_date,
         profile_revision=profile.revision,
         seller_address=profile.seller.address,
         buyer_address=Address(
