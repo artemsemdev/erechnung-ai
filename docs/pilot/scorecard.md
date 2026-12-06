@@ -9,21 +9,24 @@
 | Structured path | Three official KoSIT/FeRD controls preserved their expected amounts inside the restricted worker. | Pass on the tested structured formats. |
 | Ready without digital field corrections | Four of four complete digital PDFs had correct values and pages. Both deliberately incomplete or ambiguous PDFs routed to review. | Meets the 80% target on the complete digital PDF slice. |
 | Critical-field quality | Digital gross matched on four of four present values. Digital IBAN matched on six of six PDFs. On six scans the baseline and both models left gross and IBAN unresolved. | Scans remain manual by default. |
-| False-ready | Zero on the 12 frozen extraction fixtures. | Pass on the declared corpus. |
+| False-ready | Zero false-ready decisions and eight manual-review routes on the 12 frozen extraction fixtures. | Pass on the declared corpus. |
 | Outbound validation | Two of two synthetic ERP invoices passed both PDF/A-3 and XML validation with a business-value round trip. Invalid input and unavailable tooling were withheld in installed-CLI tests. | Pass on the supported ERP profile. |
 | Recovery and authorization | Four original hashes, one pending review and one quarantine recovered. EXTF replay returned the same bytes with one stored membership. | Pass on the Linux rehearsal. |
-| AP active time | Zero human timing observations. | The one-minute target remains unverified for customer work. |
 
 Sources and reproduction are in the [extraction analysis](../failure-analysis.md), [fixed benchmark manifest](../../samples/m2/manifest.json), [M3 offline evidence](../../samples/m3/evidence/offline-rehearsal.json), and [M3 issuance contract](../architecture/outbound-issuance.md).
 
-## Matched review exercise
+## Fields re-entered in the fixture exercise
 
-The simulated protocol enters every known field from the same labeled invoice in the manual condition. The assisted condition confirms a matching prefill and supplies a missing known value. A deliberately unresolvable value stays open. Each condition replays the same three cases 101 times. Timings are local script execution from field selection through form normalization. They measure neither reading time nor human input speed. The deployed scripted review took 0.507 seconds for its authenticated request sequence from start through the EXTF response. Source preflight and UI verification run independently from this microbenchmark. [Replay script](../../scripts/score_ap_pilot.py) · [Paired measurement record](../../samples/m3/evidence/ap-scorecard.json)
+The manual condition enters every known field. The assisted condition confirms a matching prefill and enters missing known values. Both conditions leave an unresolved value open. [Replay script](../../scripts/score_ap_pilot.py)
 
-| Scenario | Manual fields entered | Assisted fields entered | Median scripted manual / assisted form time |
-| --- | ---: | ---: | ---: |
-| Routine digital PDF `dev-clear` | 8 | 0 | 14.625 / 14.416 µs |
-| Conflicting gross `hold-ambiguous` | 7 | 0 | 10.625 / 11.208 µs |
-| Scan with annotation `hold-annotation` | 8 | 8 | 12.958 / 13.083 µs |
+| Scenario | Manual fields entered | Assisted fields entered | Review outcome |
+| --- | ---: | ---: | --- |
+| Routine digital PDF `dev-clear` | 8 | 0 | All known values were already prefilled in the assisted condition. |
+| Conflicting gross `hold-ambiguous` | 7 | 0 | Gross remains unresolved in both conditions. |
+| Scan with annotation `hold-annotation` | 8 | 8 | Both conditions require the same eight entries. |
 
-The scripted digital path reduces field re-entry on these fixtures. The scan requires the same eight entries with either condition. The conflicting gross remains unresolved in both. Collect active reviewer time, corrections after review, supplier-specific exceptions and handoff reconciliation in the authorized pilot before making a savings or readiness claim.
+The raw record retains timing from 101 scripted repeats per case and the authenticated HTTP sequence. Human review time remains unmeasured. A future pilot can time reading and field entry, track corrections and exceptions, and reconcile the handoff. [Paired measurement record](../../samples/m3/evidence/ap-scorecard.json) · [Pilot procedure](kundenpilot.de.md)
+
+## Why scans default to manual review
+
+In the frozen CPU comparison, Qwen recovered invoice IDs on four of six scans. Gross amounts and IBANs remained unresolved on all six in the baseline and both models. Digital PDFs with complete evidence used the deterministic path. The smaller model remains available as an opt-in experimental profile. [Model decision and pinned run](../decisions/0007-local-vision-profile.md) · [Failure analysis](../failure-analysis.md)
