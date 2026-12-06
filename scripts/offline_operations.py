@@ -8,7 +8,7 @@ from hashlib import sha256
 from pathlib import Path
 from secrets import token_hex, token_urlsafe
 
-from erechnung_ai.pilot.admission import AdmissionGate
+from erechnung_ai.pilot.admission import AdmissionGate, Operator
 from erechnung_ai.pilot.review_ui import ReviewUser
 from erechnung_ai.pilot.serve import Accounts
 from erechnung_ai.pilot.worker import DockerProcess, process_receipt
@@ -56,8 +56,8 @@ def prepare(state: Path) -> None:
 
 
 def fixture(state: Path, name: str, image: str) -> None:
-    if name == "scan":
-        path = ROOT / "m2/dev-scan.pdf"
+    if name in {"scan", "pending"}:
+        path = ROOT / ("m2/dev-scan.pdf" if name == "scan" else "m2/hold-scan.pdf")
         data = json.loads((path.parent / "manifest.json").read_bytes())["cases"]
         expected = next(item["sha256"] for item in data if item["file"] == path.name)
     elif name == "canary":
@@ -84,13 +84,38 @@ def fixture(state: Path, name: str, image: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "fixture"))
+    parser.add_argument("action", choices=("prepare", "fixture", "retry-fixture"))
     parser.add_argument("--state", type=Path, default=Path("/state"))
-    parser.add_argument("--fixture", choices=("structured", "scan", "canary"))
+    parser.add_argument(
+        "--fixture", choices=("structured", "scan", "pending", "canary")
+    )
     parser.add_argument("--worker-image")
+    parser.add_argument("--receipt")
     args = parser.parse_args()
     if args.action == "prepare":
         prepare(args.state)
+    elif args.action == "retry-fixture":
+        if not (args.receipt and args.worker_image):
+            parser.error("Provide the fixture receipt and worker image.")
+        gate = AdmissionGate(args.state / "pilot/admission.sqlite3")
+        previous = gate.receipt(args.receipt)
+        if previous is None:
+            parser.error("Fixture receipt is missing.")
+        gate.reprocess(
+            previous.id,
+            previous.generation,
+            Operator(identifier="rehearsal", role="security"),
+        )
+        result = process_receipt(
+            gate,
+            previous.id,
+            DockerProcess(
+                Path("/var/run/docker.sock"), args.worker_image, synthetic=True
+            ),
+        )
+        if result is None:
+            raise SystemExit("Fixture retry was not processed.")
+        print(result.model_dump_json())
     else:
         if not (args.fixture and args.worker_image):
             parser.error(
