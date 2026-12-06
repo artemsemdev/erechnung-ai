@@ -1,0 +1,64 @@
+name: M3 offline package
+on:
+  pull_request:
+    branches: [main, feat/m3-outbound-and-handover, feat/19-zugferd-outbound, feat/20-offline-bundle]
+    paths:
+      - '.github/workflows/m3-offline-package.yml'
+      - 'deploy/**'
+      - 'scripts/*offline*'
+      - 'scripts/scan_release_images.sh'
+      - 'scripts/serve_review_socket.py'
+      - 'src/erechnung_ai/pilot/serve.py'
+permissions:
+  contents: read
+concurrency:
+  group: m3-offline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    name: Offline artifact and startup smoke
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          enable-cache: false
+      - name: Install pinned SBOM generator
+        run: bash scripts/provision_trivy.sh
+      - name: Build and verify portable archive
+        run: scripts/build_offline_bundle.sh v0.1.0-ci "$RUNNER_TEMP/erechnung-bundle"
+      - name: Check image vulnerabilities before tagging
+        run: bash scripts/scan_release_images.sh v0.1.0-ci "$RUNNER_TEMP/erechnung-image-scans"
+      - name: Retain image scan reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: m3-image-scans
+          path: ${{ runner.temp }}/erechnung-image-scans/*.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Load and start the offline deployment
+        run: |
+          docker image rm erechnung-app:v0.1.0-ci erechnung-worker:v0.1.0-ci erechnung-postgres:v0.1.0-ci
+          ERECHNUNG_REFRESH_FIXTURE=1 scripts/smoke_offline_bundle.sh "$RUNNER_TEMP/erechnung-bundle" "$RUNNER_TEMP/erechnung-rehearsal"
+      - name: Retain the package manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: m3-package-manifest
+          path: |
+            ${{ runner.temp }}/erechnung-bundle/manifest.json
+            ${{ runner.temp }}/erechnung-bundle/*.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain synthetic workflow and recovery evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: m3-offline-rehearsal
+          path: ${{ runner.temp }}/erechnung-rehearsal/
+          if-no-files-found: error
+          retention-days: 30

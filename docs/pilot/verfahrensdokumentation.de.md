@@ -22,3 +22,11 @@
 ## Versionierung
 
 Für jede Änderung die Version, das Gültigkeitsdatum, den Anlass, die betroffenen Verfahrensschritte, die Prüfung und die Freigabe erfassen. Frühere Fassungen gemeinsam mit dem jeweils eingesetzten Systemstand nachvollziehbar aufbewahren. Beispielbelege, Protokolle und Betriebsdaten verbleiben in der freigegebenen Umgebung des Unternehmens.
+
+## Anhang für den eingesetzten Stand
+
+- Paket und Referenzhost erfassen. Version [ ] · Quell-Commit [ ] · Architektur [ ] · Name und SHA-256 des Freigabearchivs [ ] · Datum der Freigabe [ ].
+- Belegschutz erfassen. Rechte für Originalspeicher [ ] · Prüfarbeitsplatz [ ] · Quarantäne [ ] · Lieferantenstammdaten [ ] · Wiederanlaufberechtigte [ ].
+- Integrität erfassen. KoSIT- und Mustang-Regelstand [ ] · Scanner-Engine und separat verifizierte Signaturrevision [ ] · Aktualisierungsweg [ ] · Ablehnungs- und Rückfallprüfung [ ].
+- Sicherung archivieren. Verantwortliche Person [ ] · Sicherungszeitpunkt [ ] · Datenbanken, Dokumente, Berechtigungsdateien und Exportreferenzen [ ] · Prüfsummen [ ] · Datum und Ergebnis des Wiederherstellungstests [ ].
+- Ausgabe und Abgleich nachvollziehen. ERP-Importprofil [ ] · Format und Buchungskreis [ ] · Versionsnachweis der ausgestellten Rechnungen [ ] · Belegreferenz im EXTF [ ] · Importprotokoll der Kanzlei [ ]. [Betriebsanleitung](betrieb-und-einfuehrung.de.md#sicherung-wiederherstellung-und-rückfall)

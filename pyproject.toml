@@ -1,7 +1,7 @@
 [project]
 name = "erechnung-ai"
-version = "0.1.0.dev0"
-description = "Local-first structured intake for German electronic invoices"
+version = "0.1.0"
+description = "Local-first intake and issuance for German electronic invoices"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

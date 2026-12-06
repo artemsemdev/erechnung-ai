@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.12.0/schemas/config.json",
+  "include-component-in-tag": false,
+  "skip-github-release": true,
+  "bump-minor-pre-major": true,
+  "changelog-sections": [
+    {"type": "feat", "section": "Features"},
+    {"type": "fix", "section": "Fixes"},
+    {"type": "perf", "section": "Performance"},
+    {"type": "eval", "section": "Evaluations"},
+    {"type": "docs", "section": "Documentation"},
+    {"type": "chore", "section": "Maintenance"}
+  ],
+  "packages": {".": {"release-type": "python", "package-name": "erechnung-ai"}}
+}

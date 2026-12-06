@@ -4,6 +4,8 @@ These checks define what a reviewer should be able to reproduce at each mileston
 
 Use the [structured intake guide](m1-verification.md) for M1, then follow the [reviewable AP pilot guide](m2-verification.md) for M2. Recorded M2 evidence covers the [model trade-off](decisions/0007-local-vision-profile.md), [security controls](m2-security-evidence.md) and [extraction failure analysis](failure-analysis.md).
 
+Use the [v0.1.0 walkthrough](pilot/v0.1.0-walkthrough.md) for M3. The [operational rehearsal](pilot/offline-rehearsal.md) identifies the measured host, injected failures and restored records. The [scorecard](pilot/scorecard.md) records the current pilot decision and measurement limits.
+
 ## Acceptance matrix
 
 | Phase | Scenario | Expected result and evidence |

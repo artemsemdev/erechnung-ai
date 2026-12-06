@@ -19,11 +19,12 @@ Germany's domestic B2B e-invoicing transition began in 2025. Reception and issua
 | Receive a structured invoice | Read XRechnung UBL/CII and ZUGFeRD EN16931. Show validation results and trace fields to their XML source. |
 | Review a PDF or scan | Extract candidates locally. Show the source page, highlight missing or inconsistent fields, and allow correction before approval. |
 | Hand off to accounting | Propose accounts from a customer mapping and export an approved DATEV Buchungsstapel file. |
-| Issue an e-invoice · M3 | Map a bounded ERP CSV format to ZUGFeRD PDF/A-3 with embedded CII, then validate the format and the business values. |
+| Issue an e-invoice | Map versioned ERP CSV to ZUGFeRD PDF/A-3 with embedded CII. Verify the container, profile and business values before release. |
+| Deploy and recover offline | Load the checksum-sealed release on Linux amd64. Replay the review workflow, restore originals and pending reviews, and verify export replay. |
 
-**Project stage.** M2 delivers screened intake, a German-language review queue and signed-off EXTF file generation on synthetic and public inputs. When supplier bank details change or a file is quarantined, the server blocks approval and export. The DATEV importer qualification and supervised company pilot are tracked in M4. [Run the M2 demo](docs/m2-verification.md) · [Acceptance evidence](docs/acceptance.md)
+**Project stage.** The v0.1.0 portfolio release demonstrates screened intake, German-language review, approved EXTF generation and outbound ZUGFeRD on public and synthetic invoices. The scorecard records automated results. M4 covers reconciliation in a named DATEV importer and a supervised company pilot. [Release v0.1.0](https://github.com/artemsemdev/erechnung-ai/releases/tag/v0.1.0) · [Measured scorecard](docs/pilot/scorecard.md) · [Acceptance evidence](docs/acceptance.md)
 
-Follow the issue branches through implementation and integration. [M1 delivery history](docs/m1-delivery-history.md) · [M2 delivery history](docs/m2-delivery-history.md)
+Follow the issue branches through implementation and integration. [M1 delivery history](docs/m1-delivery-history.md) · [M2 delivery history](docs/m2-delivery-history.md) · [M3 delivery history](docs/m3-delivery-history.md)
 
 The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD proof and original-document traceability for accounting. [De-identified discovery notes](docs/discovery/field-findings.md) · [Decision brief for German executives](docs/pilot/entscheidungsvorlage.de.md)
 
@@ -39,6 +40,10 @@ The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD p
 - **The deployment target is one offline-capable host.** Customer documents and audit records stay on the host. Hosted LangSmith is an optional development integration for approved reference and synthetic data.
 
 [System architecture](docs/architecture/README.md) · [Architecture decisions](docs/decisions/README.md) · [Evaluation plan](docs/evaluation.md)
+
+## Replay the release offline
+
+Download the Linux amd64 archive and `SHA256SUMS` from the release. On a native Linux amd64 host with Docker Engine and Compose v2, verify the archive, unpack it into an empty directory and run the synthetic workflow. It loads the packaged images and runs the services with network mode `none`. The archive contains the validators and fixtures, including the KoSIT reference sample. [Install and replay](docs/pilot/v0.1.0-walkthrough.md) · [German operator guide](docs/pilot/betrieb-und-einfuehrung.de.md)
 
 ## Run structured intake
 
