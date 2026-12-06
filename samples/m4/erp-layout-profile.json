@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "revision": "synthetic-erp-alternate-v1",
+  "seller": {
+    "name": "Musterwerk Bürobedarf GmbH",
+    "vat_id": "DE123456789",
+    "address": {
+      "street": "Musterstraße 10",
+      "postcode": "10115",
+      "city": "Berlin"
+    }
+  },
+  "iban": "DE79000000001234567890",
+  "columns": {
+    "invoice_id": "Belegnr",
+    "unit_price": "Nettopreis"
+  }
+}

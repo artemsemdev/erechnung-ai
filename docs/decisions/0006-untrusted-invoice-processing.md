@@ -1,6 +1,6 @@
 # ADR 0006 · Process supplier invoices as untrusted input
 
-**Status.** Accepted for M2. Reproduce the implemented boundary and review controls in the [M2 security evidence](../m2-security-evidence.md). Site qualification is tracked in M3 and M4.
+**Status.** Accepted for M2. Reproduce the implemented boundary and review controls in the [M2 security evidence](../m2-security-evidence.md). The [closeout](../pilot/portfolio-closeout.md) links the offline rehearsal and future site gates.
 
 ## Context and scope
 
@@ -64,4 +64,4 @@ Parser and runtime defects, visual deception and schema-valid inaccurate extract
 
 M2 starts with [admission and quarantine #54](https://github.com/artemsemdev/erechnung-ai/issues/54), then [isolated scanning and parsing #55](https://github.com/artemsemdev/erechnung-ai/issues/55). This gates text and OCR work. [Bounded inference #56](https://github.com/artemsemdev/erechnung-ai/issues/56) gates Qwen evaluation. [Review and export guards #57](https://github.com/artemsemdev/erechnung-ai/issues/57) depend on the security decision and durable review state. [Security regression evidence #58](https://github.com/artemsemdev/erechnung-ai/issues/58) joins the required M2 evaluation before readiness is reported.
 
-M3 packages the controls, authenticated offline updates and operator procedures in [#20](https://github.com/artemsemdev/erechnung-ai/issues/20), then rehearses containment and recovery in [#27](https://github.com/artemsemdev/erechnung-ai/issues/27). M4 uses this evidence before accepting customer documents. [Roadmap](../../ROADMAP.md) · [Acceptance plan](../acceptance.md)
+M3 packages the controls, authenticated offline updates and operator procedures in [#20](https://github.com/artemsemdev/erechnung-ai/issues/20), then rehearses containment and recovery in [#27](https://github.com/artemsemdev/erechnung-ai/issues/27). M4 verifies the recorded rehearsal for the portfolio. A future site must confirm scanner freshness, retention and quarantine responsibilities before accepting customer documents. [Roadmap](../../ROADMAP.md) · [Acceptance plan](../acceptance.md)

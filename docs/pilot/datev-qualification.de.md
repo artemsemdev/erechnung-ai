@@ -1,6 +1,6 @@
-# DATEV-Import im freigegebenen Testbestand abnehmen
+# EXTF lokal abgleichen und DATEV-Test vorbereiten
 
-**Stand.** Die technische EXTF-Ausgabe und der lokale Abgleich sind reproduzierbar. Die Fachabnahme wartet auf einen berechtigten DATEV-Operator, einen benannten Testbestand und ein abgeglichenes Importprotokoll. Die Freigabe gilt pro Produkt, Version, Importweg und geprüftem Buchungsfall. [Abnahme #26](https://github.com/artemsemdev/erechnung-ai/issues/26) · [DATEV-Format](https://developer.datev.de/de/file-formats/details/datev-format/format-description/booking-batch)
+**Stand.** Der öffentliche EXTF-Abgleich ist abgeschlossen. Eine spätere Fachabnahme gilt für das im Test benannte Produkt, die Programmversion, den Importweg und den geprüften Buchungsfall. [Lokaler Nachweis #26](https://github.com/artemsemdev/erechnung-ai/issues/26) · [DATEV-Format](https://developer.datev.de/de/file-formats/details/datev-format/format-description/booking-batch)
 
 ## Öffentlichen Prüffall lokal nachvollziehen
 
@@ -15,9 +15,19 @@ uv run --locked python scripts/reconcile_datev_import.py \
   samples/m4/datev-rehearsal-observation.json
 ```
 
-Das Ergebnis `matched` mit `evidence_kind: rehearsal` bestätigt den Prüffall und die Funktion des Abgleichs. Die Probe erfasst von Hand übernommene Referenzwerte aus dem Release. Sie liefert keine Betreiberbeobachtung aus DATEV.
+Der wiederholte Lauf ergab `matched`, `matched_rows: 1` und `trace_method: local_register` für `evidence_kind: rehearsal`. Der Originalhash lautet `f9f098d4ece9176458f208a2dad1f4b4dfd750c0cb470a27fc2426e217039e1d`. Die vorbereitete Beobachtung ordnet die lokale Quittung aus `Beleginfo` dem Original zu. Als Negativkontrolle wurde der beobachtete Betrag auf `164.23` geändert. Der Abgleich endete mit Status 1 und meldete das Feld `amount`.
 
-## Testlauf im benannten DATEV-Produkt
+```sh
+jq '.amount = "164.23"' samples/m4/datev-rehearsal-observation.json \
+  > .local/m4-datev/wrong-amount.json
+uv run --locked python scripts/reconcile_datev_import.py \
+  .local/m4-datev/synthetic-extf.csv samples/m2/dev-scan.pdf \
+  .local/m4-datev/wrong-amount.json
+```
+
+Die Werte stammen aus dem veröffentlichten Prüffall. Die Feldübereinstimmung und der lokale Originalhash bilden den Nachweis der Übung. Für eine DATEV-Kompatibilitätsaussage ist ein beobachteter Import erforderlich. [EXTF-Artefakt](https://github.com/artemsemdev/erechnung-ai/releases/download/v0.1.0/synthetic-extf.csv) · [Lokale Regressionstests](../../tests/test_datev_reconciliation.py)
+
+## Testlauf bei einem künftigen Betreiber
 
 1. Die Kanzlei benennt einen berechtigten Operator und einen isolierten Testbestand. Der Operator hält Produkt, Programmversion, Importweg, Buchungsperiode, Kontenrahmen und erlaubte Weitergabe fest. Der Testbestand und die Freigabe bleiben intern. Buchungen im produktiven Bestand sind für diese Freigabe gesperrt.
 2. Der Operator prüft Berater- und Mandantennummer, Zeitraum, Kontenlänge, Konten und BU-Schlüssel gegen die freigegebene Testkonfiguration. Passt der öffentliche Satz, kann die Datei unter dem DATEV-Präfix `EXTF_` mit unveränderten Bytes bereitgestellt werden. Andernfalls erzeugt die Anwendung einen neuen synthetischen Satz mit freigegebenem Testprofil und Mapping. Protokollieren Sie Profilversion, Originalhash, Exporthash und den erwarteten Buchungssatz vor dem Import. [DATEV-Header](https://developer.datev.de/de/file-format/details/datev-format/format-description/header) · [DATEV-Beispieldatei](https://developer.datev.de/de/file-format/details/datev-format/format-description/sample-data)
