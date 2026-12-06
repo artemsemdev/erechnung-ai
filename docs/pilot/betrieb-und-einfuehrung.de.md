@@ -1,6 +1,6 @@
 # Betriebs- und Einführungsplan für den Kundenpilot
 
-**Stand.** Plan für einen beaufsichtigten Pilotbetrieb. Installation, Befehle und Wiederanlaufzeiten werden mit den freigegebenen Artefakten auf dem vorgesehenen Host geprüft.
+**Stand.** Der synthetische Referenzablauf wurde als Offline-Installation auf Linux amd64 geprüft. Für den beaufsichtigten Kundenpilot prüft die IT Installation und Wiederanlaufzeiten zusätzlich auf dem vorgesehenen Host. [Betriebsprobe](offline-rehearsal.md)
 
 ## Einführung in der Buchhaltung
 
@@ -24,7 +24,7 @@ Der Prüfplatz verwendet deutsche Bezeichnungen, sichtbare Tastaturbedienung und
 | Monatsabschluss | Mit 500 synthetischen Belegen als Testlast auf dem vorgesehenen Host proben. Warteschlangenalter, Fehler, Durchsatz und Zeit bis zum Abbau messen. | Grenze für Warteschlangenalter und Eskalation vor dem Kundenpilot vereinbaren. |
 | Offline-Aktualisierung | Prüfsummen und Versionen prüfen. Sicherung erstellen, Migration mit synthetischen Daten proben und Wiederanlauf testen. Beim Rückfall den dokumentierten kompatiblen Stand und den passenden Sicherungspunkt verwenden. | Originalprüfsummen, offene Freigaben, Ereignisse und Exportreferenzen sind nachvollziehbar. |
 
-Die IT ergänzt je Szenario Verantwortliche, Installations- und Wiederanlaufbefehle, erreichbare Sicherungspunkte und Beobachtungsdaten. Quarantäne und zurückgestellte Belege sind für M2 vorgesehen. Die Betriebsprobe auf dem vorgesehenen Host folgt in M3. [Sicherheitsentscheidung ADR 0006](../decisions/0006-untrusted-invoice-processing.md) · [Paket und Runbook #20](https://github.com/artemsemdev/erechnung-ai/issues/20) · [Betriebsprobe #27](https://github.com/artemsemdev/erechnung-ai/issues/27) · [Kundenpilot #33](https://github.com/artemsemdev/erechnung-ai/issues/33)
+Die IT ergänzt je Szenario Verantwortliche, standortspezifische Befehle, erreichbare Sicherungspunkte und Beobachtungsdaten. Der Referenzlauf prüft Quarantäne, zurückgestellte Belege und den Wiederanlauf mit synthetischen Testdaten. [Sicherheitsentscheidung ADR 0006](../decisions/0006-untrusted-invoice-processing.md) · [Paket und Runbook #20](https://github.com/artemsemdev/erechnung-ai/issues/20) · [Betriebsprobe #27](https://github.com/artemsemdev/erechnung-ai/issues/27) · [Kundenpilot #33](https://github.com/artemsemdev/erechnung-ai/issues/33)
 
 ## Offline-Installation auf Linux
 

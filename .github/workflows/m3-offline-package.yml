@@ -6,6 +6,7 @@ on:
       - '.github/workflows/m3-offline-package.yml'
       - 'deploy/**'
       - 'scripts/*offline*'
+      - 'scripts/scan_release_images.sh'
       - 'scripts/serve_review_socket.py'
       - 'src/erechnung_ai/pilot/serve.py'
 permissions:
@@ -31,6 +32,16 @@ jobs:
         run: bash scripts/provision_trivy.sh
       - name: Build and verify portable archive
         run: scripts/build_offline_bundle.sh v0.1.0-ci "$RUNNER_TEMP/erechnung-bundle"
+      - name: Check image vulnerabilities before tagging
+        run: bash scripts/scan_release_images.sh v0.1.0-ci "$RUNNER_TEMP/erechnung-image-scans"
+      - name: Retain image scan reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: m3-image-scans
+          path: ${{ runner.temp }}/erechnung-image-scans/*.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Load and start the offline deployment
         run: |
           docker image rm erechnung-app:v0.1.0-ci erechnung-worker:v0.1.0-ci erechnung-postgres:v0.1.0-ci

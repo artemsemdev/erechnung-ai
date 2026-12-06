@@ -24,8 +24,8 @@ docker build --platform "$platform" --build-context validators=.local/validators
   -f deploy/offline/Dockerfile --tag "$app" .
 docker build --platform "$platform" --build-context validators=.local/validators --build-context scanner="$scanner" \
   -f deploy/sandbox/Dockerfile --tag "$worker" .
-docker pull --platform "$platform" "$postgres"
-docker tag "$postgres" "$db"
+docker build --platform "$platform" --build-arg "POSTGRES_SOURCE=$postgres" \
+  -f deploy/offline/postgres.Dockerfile --tag "$db" .
 cp deploy/offline/compose.yml deploy/offline/scanner.Dockerfile scripts/offline_bundle.py scripts/serve_review_socket.py \
   scripts/smoke_offline_bundle.sh scripts/offline_rehearsal.py \
   scripts/make_test_scanner_snapshot.py \
