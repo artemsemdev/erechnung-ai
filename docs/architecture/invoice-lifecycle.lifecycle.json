@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Invoice lifecycle and EXTF release",
+    "output": ".local/architecture/invoice-lifecycle.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/artemsemdev/erechnung-ai",
+      "revision": "9ebd0abad440235ea98d841a5829d4a702e270f5"
+    }
+  },
+  "mainPath": ["captured", "screening", "screened", "pending", "approved", "exported"],
+  "states": [
+    {
+      "id": "captured", "type": "start", "label": "Captured", "sublabel": "Original + SHA-256",
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 227 }]
+    },
+    {
+      "id": "screening", "type": "decision", "label": "Screening", "sublabel": "Worker lease",
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 425 }]
+    },
+    {
+      "id": "screened", "type": "active", "label": "Screened", "sublabel": "Validated XML or preview",
+      "sources": [{ "path": "src/erechnung_ai/pilot/worker.py", "line": 420 }]
+    },
+    {
+      "id": "pending", "type": "waiting", "label": "Pending review", "sublabel": "Current revision",
+      "sources": [{ "path": "src/erechnung_ai/pilot/review_service.py", "line": 66 }]
+    },
+    {
+      "id": "approved", "type": "decision", "label": "Approved", "sublabel": "Context fingerprint",
+      "sources": [{ "path": "src/erechnung_ai/pilot/security.py", "line": 55 }]
+    },
+    {
+      "id": "exported", "type": "success", "label": "EXTF saved", "sublabel": "One membership",
+      "explanation": "A permitted retry returns the saved bytes. The review record stays approved and the export is a separate transaction.",
+      "sources": [{ "path": "src/erechnung_ai/pilot/datev.py", "line": 201 }]
+    },
+    {
+      "id": "held", "type": "waiting", "label": "Screening hold", "sublabel": "Quarantine or defer",
+      "explanation": "Quarantined, deferred or review_required results withhold worker output. Only a security operator explicitly requeues an eligible receipt with a new generation.",
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 502 }]
+    },
+    {
+      "id": "unsupported", "type": "neutral", "label": "Unsupported", "sublabel": "Outside supported input",
+      "sources": [{ "path": "src/erechnung_ai/pilot/admission.py", "line": 236 }]
+    },
+    {
+      "id": "rejected", "type": "failure", "label": "Rejected", "sublabel": "Reviewer decision",
+      "sources": [{ "path": "src/erechnung_ai/pilot/review.py", "line": 238 }]
+    },
+    {
+      "id": "blocked", "type": "failure", "label": "Export blocked", "sublabel": "Stale revision or hold",
+      "explanation": "Changed security evidence, supplier bank details, approval context or export profile can stop delivery. The denied request does not transition the review record.",
+      "sources": [{ "path": "src/erechnung_ai/pilot/security.py", "line": 100 }]
+    }
+  ],
+  "transitions": [
+    { "id": "claim", "from": "captured", "to": "screening", "label": "claim" },
+    { "id": "pass", "from": "screening", "to": "screened", "label": "pass" },
+    { "id": "open", "from": "screened", "to": "pending", "label": "open" },
+    { "id": "approve", "from": "pending", "to": "approved", "label": "approve" },
+    { "id": "issue", "from": "approved", "to": "exported", "label": "export", "variant": "emphasis" },
+    { "id": "held", "from": "screening", "to": "held", "label": "security stop", "variant": "security" },
+    { "id": "requeue", "from": "held", "to": "captured", "label": "operator retry" },
+    { "id": "unsupported-admission", "from": "captured", "to": "unsupported", "label": "unsupported" },
+    { "id": "unsupported-worker", "from": "screening", "to": "unsupported", "label": "unsupported" },
+    { "id": "reject", "from": "pending", "to": "rejected", "label": "reject" },
+    { "id": "correct", "from": "approved", "to": "pending", "label": "edit revision" },
+    { "id": "retry-review", "from": "rejected", "to": "pending", "label": "edit revision" },
+    { "id": "deny", "from": "approved", "to": "blocked", "label": "recheck fails", "variant": "security" }
+  ]
+}
