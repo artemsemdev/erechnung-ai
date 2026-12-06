@@ -23,6 +23,8 @@ The scanner and document worker take one bounded file and have no network egress
 - **Supplier and booking controls.** Use explicit, versioned rules for recurring suppliers. Account selection, verified supplier master data, bank-detail holds and final approval are governed by domain code. The local model only proposes fields with evidence for visual input. [Bank-detail decision](../decisions/0004-supplier-bank-details.md)
 - **Outbound.** Convert ERP CSV to canonical values, generate PDF/A-3 with CII, validate the artifact, and cross-check extracted values against the canonical invoice before release. [ERP CSV contract](erp-csv-contract.md) · [Issuance and validation](outbound-issuance.md)
 
+Follow the [invoice lifecycle and EXTF release](invoice-lifecycle.md) for reprocessing, revision-bound approval and export replay.
+
 ## Operational qualities
 
 | Attribute | Pilot verification |
@@ -41,15 +43,17 @@ Compare ERP column maps, exception rules, user roles and connector maintenance a
 
 ## Update the diagrams
 
-Edit the Archify JSON for the [overview](pilot.architecture.json) or [trust boundaries](invoice-security.architecture.json). From the repository root, render and validate both with Node.js 18+, Chrome or Chromium, and the pinned [Archify v3.3.4 release](https://github.com/tt-a1i/archify/releases/tag/v3.3.4). Keep the source ranges pinned to the revision they describe.
+Edit the Archify JSON for the [overview](pilot.architecture.json), [trust boundaries](invoice-security.architecture.json), or [invoice lifecycle](invoice-lifecycle.lifecycle.json). From the repository root, render and validate them with Node.js 18+, Chrome or Chromium, and the pinned [Archify v3.3.4 release](https://github.com/tt-a1i/archify/releases/tag/v3.3.4). Keep the source ranges pinned to the revision they describe.
 
 ```sh
 archify_tmp="$(mktemp -d)"
 gh release download v3.3.4 --repo tt-a1i/archify --pattern archify.zip --dir "$archify_tmp"
 unzip -q "$archify_tmp/archify.zip" -d "$archify_tmp"
-for diagram in pilot invoice-security; do
-  ARCHIFY_UPDATE_CHECK_DISABLED=1 node "$archify_tmp/archify/bin/archify.mjs" finalize architecture \
-    "docs/architecture/$diagram.architecture.json" "$archify_tmp/$diagram.html" \
+for item in architecture:pilot architecture:invoice-security lifecycle:invoice-lifecycle; do
+  kind=${item%%:*}
+  diagram=${item#*:}
+  ARCHIFY_UPDATE_CHECK_DISABLED=1 node "$archify_tmp/archify/bin/archify.mjs" finalize "$kind" \
+    "docs/architecture/$diagram.$kind.json" "$archify_tmp/$diagram.html" \
     --quality showcase --repo-root "$PWD" &&
   node "$archify_tmp/archify/bin/export-svg.mjs" \
     "$archify_tmp/$diagram.html" "$archify_tmp/$diagram.svg" light &&
