@@ -27,6 +27,8 @@ docker build --platform "$platform" --build-context validators=.local/validators
 docker pull --platform "$platform" "$postgres"
 docker tag "$postgres" "$db"
 cp deploy/offline/compose.yml deploy/offline/scanner.Dockerfile scripts/offline_bundle.py scripts/serve_review_socket.py \
+  scripts/smoke_offline_bundle.sh scripts/offline_rehearsal.py \
+  scripts/make_test_scanner_snapshot.py \
   docs/pilot/betrieb-und-einfuehrung.de.md "$bundle/"
 for profile in app worker postgres; do
   "$trivy" image --disable-telemetry --image-src docker --timeout 5m --format cyclonedx \

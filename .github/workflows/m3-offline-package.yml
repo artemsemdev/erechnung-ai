@@ -18,7 +18,7 @@ jobs:
     name: Offline artifact and startup smoke
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,7 +32,9 @@ jobs:
       - name: Build and verify portable archive
         run: scripts/build_offline_bundle.sh v0.1.0-ci "$RUNNER_TEMP/erechnung-bundle"
       - name: Load and start the offline deployment
-        run: scripts/smoke_offline_bundle.sh "$RUNNER_TEMP/erechnung-bundle"
+        run: |
+          docker image rm erechnung-app:v0.1.0-ci erechnung-worker:v0.1.0-ci erechnung-postgres:v0.1.0-ci
+          ERECHNUNG_REFRESH_FIXTURE=1 scripts/smoke_offline_bundle.sh "$RUNNER_TEMP/erechnung-bundle" "$RUNNER_TEMP/erechnung-rehearsal"
       - name: Retain the package manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -40,5 +42,12 @@ jobs:
           path: |
             ${{ runner.temp }}/erechnung-bundle/manifest.json
             ${{ runner.temp }}/erechnung-bundle/*.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain synthetic workflow and recovery evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: m3-offline-rehearsal
+          path: ${{ runner.temp }}/erechnung-rehearsal/
           if-no-files-found: error
           retention-days: 30

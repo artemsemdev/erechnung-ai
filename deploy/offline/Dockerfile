@@ -17,6 +17,7 @@ COPY samples/kosit/ /opt/fixtures/kosit/
 COPY samples/m2/ /opt/fixtures/m2/
 COPY samples/m3/ /opt/fixtures/m3/
 COPY scripts/offline_operations.py /opt/operations/offline_operations.py
+COPY scripts/offline_probes.py /opt/operations/offline_probes.py
 COPY scripts/m2_inference_relay.py /opt/operations/m2_inference_relay.py
 USER 10001:10001
 ENTRYPOINT ["/app/.venv/bin/erechnung-ai"]

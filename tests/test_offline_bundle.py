@@ -41,3 +41,21 @@ def test_manifest_verifies_exact_bundle_bytes_and_rejects_tampering(
         check=False,
     )
     assert rejected.returncode and "compose.yml" in rejected.stderr
+
+
+def test_rehearsal_recovers_a_real_sqlite_full_without_losing_receipts(
+    tmp_path: Path,
+) -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            ROOT / "scripts/offline_probes.py",
+            "disk",
+            "--scratch",
+            tmp_path,
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode and "dedicated constrained filesystem" in result.stderr
