@@ -1,6 +1,6 @@
 # Beaufsichtigten Kundenpilot vorbereiten und entscheiden
 
-**Aktueller Entscheid.** Der Start bleibt offen. Eine teilnehmende Firma, die schriftliche Freigabe und ein berechtigter DATEV-Testoperator sind bislang unbestätigt. Die zwei Discovery-Interviews liefern Hinweise für die Planung. Die v0.1.0-Probe belegt die technische Wiederholbarkeit mit Referenzdaten. [Discovery](../discovery/field-findings.md) · [Technische Probe](offline-rehearsal.md) · [Pilot #33](https://github.com/artemsemdev/erechnung-ai/issues/33)
+**Aktueller Entscheid.** Der öffentliche Referenzfall ist abgeschlossen. Ein Kundenpilot ist zurückgestellt, bis eine Firma schriftlich zustimmt und ein berechtigter DATEV-Testoperator benannt ist. Die zwei Discovery-Interviews liefern Hinweise für die Planung. Die v0.1.0-Probe belegt die technische Wiederholbarkeit mit Referenzdaten. [Discovery](../discovery/field-findings.md) · [Abschlussbericht](portfolio-closeout.md)
 
 ## Freigabe vor dem Start
 

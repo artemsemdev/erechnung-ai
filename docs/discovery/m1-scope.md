@@ -1,6 +1,6 @@
 # M1 scope and success criteria
 
-This scope authorizes a CPU-only portfolio demonstration with public and synthetic evidence. The two field interviews inform the workflow and priorities. Customer operating limits and approval authority need agreement during qualification. [Field findings](field-findings.md) · [Customer pilot #33](https://github.com/artemsemdev/erechnung-ai/issues/33)
+This scope authorizes a CPU-only portfolio demonstration with public and synthetic evidence. The two field interviews inform the workflow and priorities. Customer operating limits and approval authority need agreement during a future pilot. [Field findings](field-findings.md) · [Customer pilot procedure](../pilot/kundenpilot.de.md)
 
 | Case | M1 disposition | Evidence or responsible role |
 | --- | --- | --- |
