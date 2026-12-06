@@ -272,8 +272,13 @@ def rehearse(bundle: Path, state: Path, project: str, output: Path) -> None:
             )
             assert (
                 structured["status"] == "admitted"
+                and structured["reason"] == "STRUCTURED_VALIDATED"
                 and structured["generation"] == old["generation"] + 1
                 and structured["sha256"] == old["sha256"]
+            )
+            print(
+                "1. Structured KoSIT fixture admitted after scanner recovery.",
+                flush=True,
             )
         finally:
             subprocess.run(
@@ -291,6 +296,13 @@ def rehearse(bundle: Path, state: Path, project: str, output: Path) -> None:
         check_started = perf_counter()
         extf = _review(original, scan["id"])
         review_elapsed = perf_counter() - check_started
+        print(
+            "2. Synthetic scan previewed, corrected and approved in AP review.",
+            flush=True,
+        )
+        print(
+            "3. Approved EXTF generated through the authenticated endpoint.", flush=True
+        )
         pending_page = f"/belege/{pending['id']}"
         assert original.submit("/", f"{pending_page}/start", generation="1")[0] == 303
         assert "In Prüfung".encode() in original.request(pending_page)[1]
@@ -326,6 +338,9 @@ def rehearse(bundle: Path, state: Path, project: str, output: Path) -> None:
         assert len(issued["invoices"]) == 2 and all(
             item["validation"]["container_valid"] and item["validation"]["xml_valid"]
             for item in issued["invoices"]
+        )
+        print(
+            "4. Two ERP fixtures issued as validated ZUGFeRD EN 16931 PDFs.", flush=True
         )
         checkpoint_count = original.sql("select count(*) from checkpoints")
         events_count = original.sql("select count(*) from invoice_review_events")
@@ -405,6 +420,10 @@ def rehearse(bundle: Path, state: Path, project: str, output: Path) -> None:
             original.wait()
             assert "In Prüfung".encode() in original.request(pending_page)[1]
             assert original.sql("select count(*) from pilot_datev_exports") == 1
+            print(
+                "5. Restored state, original hashes and export replay verified.",
+                flush=True,
+            )
         finally:
             restored.run("down", "--volumes")
         record = {
@@ -422,6 +441,7 @@ def rehearse(bundle: Path, state: Path, project: str, output: Path) -> None:
             "model_outage": model,
             "scanner_recovery": {
                 "deferred_reason": old["reason"],
+                "admitted_reason": structured["reason"],
                 "new_generation": structured["generation"],
             },
             "restore": {

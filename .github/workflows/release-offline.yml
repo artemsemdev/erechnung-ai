@@ -32,17 +32,20 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
           bundle="$RUNNER_TEMP/erechnung-bundle"
           mkdir -m 700 "$RUNNER_TEMP/release-assets"
           scripts/build_offline_bundle.sh "$RELEASE_TAG" "$bundle"
-          for profile in app worker postgres; do
-            result="$RUNNER_TEMP/release-assets/$profile-trivy.json"
-            trivy image --disable-telemetry --image-src docker --timeout 7m --scanners vuln --format json \
-              --output "$result" "erechnung-$profile:$RELEASE_TAG"
-            jq -e '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL" and ((.FixedVersion // "") | length > 0))] | length == 0' "$result"
-          done
+          bash scripts/scan_release_images.sh "$RELEASE_TAG" "$RUNNER_TEMP/release-assets"
           docker image rm "erechnung-app:$RELEASE_TAG" "erechnung-worker:$RELEASE_TAG" "erechnung-postgres:$RELEASE_TAG"
-          scripts/smoke_offline_bundle.sh "$bundle" "$RUNNER_TEMP/release-evidence"
+          for profile in app worker postgres; do
+            if docker image inspect "erechnung-$profile:$RELEASE_TAG" >/dev/null 2>&1; then
+              echo "Expected a clean archive load for $profile." >&2
+              exit 1
+            fi
+          done
+          scripts/smoke_offline_bundle.sh "$bundle" "$RUNNER_TEMP/release-evidence" 2>&1 \
+            | tee "$RUNNER_TEMP/release-assets/walkthrough.log"
       - name: Assemble verified release assets
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -52,6 +55,7 @@ jobs:
           tar --directory "$bundle" -czf "$assets/erechnung-ai-$RELEASE_TAG-linux-amd64.tar.gz" .
           cp "$bundle/manifest.json" "$bundle/"*.cdx.json "$assets/"
           cp "$RUNNER_TEMP/release-evidence/"* "$assets/"
+          cp samples/m3/evidence/ap-scorecard.json "$assets/"
           cp CHANGELOG.md "$assets/RELEASE-NOTES.md"
           cd "$assets"
           for path in *; do sha256sum "$path"; done > "$RUNNER_TEMP/release-checksums"
