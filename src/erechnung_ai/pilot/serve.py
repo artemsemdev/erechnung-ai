@@ -1,6 +1,7 @@
 """Local pilot HTTP entry point and explicit operator account provisioning."""
 
 import os
+import stat
 from getpass import getpass
 from pathlib import Path
 from secrets import token_hex
@@ -54,6 +55,7 @@ def serve(
     port: int,
     runtime: UnixOllama | None,
     datev_path: Path | None = None,
+    unix_socket: Path | None = None,
 ) -> None:
     dsn = os.environ.get("ERECHNUNG_REVIEW_DSN")
     if not dsn:
@@ -95,4 +97,13 @@ def serve(
             datev,
         ),
     )
-    uvicorn.run(app, host="127.0.0.1", port=port, proxy_headers=False, access_log=False)
+    if unix_socket is not None:
+        if not unix_socket.is_absolute() or unix_socket.parent.stat().st_mode & 0o077:
+            raise ValueError("Use a socket in an absolute private directory.")
+        if unix_socket.exists() and not stat.S_ISSOCK(unix_socket.lstat().st_mode):
+            raise ValueError("The Unix socket path is occupied.")
+        uvicorn.run(app, uds=str(unix_socket), proxy_headers=False, access_log=False)
+    else:
+        uvicorn.run(
+            app, host="127.0.0.1", port=port, proxy_headers=False, access_log=False
+        )

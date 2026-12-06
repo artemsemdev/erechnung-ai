@@ -565,7 +565,9 @@ def main() -> int:
         result = process_file(
             path,
             lambda source: scan_with_clamav(
-                source, Path("/opt/scanner"), allow_synthetic=synthetic
+                source,
+                Path(os.environ.get("ERECHNUNG_SCANNER_SNAPSHOT", "/opt/scanner")),
+                allow_synthetic=synthetic,
             ),
             JavaValidator(Path("/opt/validators"), timeout=30),
             render_visual,

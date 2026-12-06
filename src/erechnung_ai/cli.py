@@ -161,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     review.add_argument("--model")
     review.add_argument("--model-digest")
     review.add_argument("--datev-profile", type=Path)
+    review.add_argument("--unix-socket", type=Path)
     args = parser.parse_args(argv)
 
     if args.action in {"map-erp", "issue-erp"}:
@@ -235,6 +236,7 @@ def main(argv: list[str] | None = None) -> int:
                     port=args.port,
                     runtime=runtime,
                     datev_path=args.datev_profile,
+                    unix_socket=args.unix_socket,
                 )
         except (OSError, ValueError):
             return _report_error(
