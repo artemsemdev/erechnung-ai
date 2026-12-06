@@ -1,0 +1,10 @@
+**
+!README.md
+!pyproject.toml
+!uv.lock
+!src/**
+!samples/kosit/**
+!samples/m2/**
+!samples/m3/**
+!scripts/offline_operations.py
+!scripts/m2_inference_relay.py

@@ -1,0 +1,72 @@
+x-local-app: &local-app
+  image: erechnung-app:${BUNDLE_VERSION:?Set BUNDLE_VERSION from manifest.json}
+  pull_policy: never
+  network_mode: none
+  user: ${HOST_UID:-1000}:${HOST_GID:-1000}
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 96
+  mem_limit: 1536m
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=384m"]
+  volumes:
+    - ${PILOT_STATE:?Set PILOT_STATE to a private absolute directory}:/state
+    - database-socket:/var/run/postgresql
+  environment:
+    ERECHNUNG_REVIEW_DSN: dbname=erechnung user=erechnung host=/var/run/postgresql connect_timeout=5
+  logging:
+    driver: local
+    options: {max-size: 4m, max-file: '3'}
+
+services:
+  database:
+    image: erechnung-postgres:${BUNDLE_VERSION:?Set BUNDLE_VERSION}
+    pull_policy: never
+    network_mode: none
+    command: [postgres, -c, listen_addresses=]
+    environment:
+      POSTGRES_DB: erechnung
+      POSTGRES_USER: erechnung
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - database:/var/lib/postgresql
+      - database-socket:/var/run/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, /var/run/postgresql, -U, erechnung, -d, erechnung]
+      interval: 2s
+      retries: 20
+    logging:
+      driver: local
+      options: {max-size: 4m, max-file: '3'}
+  review:
+    <<: *local-app
+    depends_on:
+      database: {condition: service_healthy}
+    restart: on-failure:3
+    command:
+      - serve-review
+      - --unix-socket
+      - /state/review.sock
+      - --accounts
+      - /state/config/accounts.json
+      - --booking-mapping
+      - /state/config/booking.json
+      - --supplier-master
+      - /state/config/supplier-master.json
+      - --datev-profile
+      - /state/config/datev.json
+      - --store
+      - /state/pilot/admission.sqlite3
+  operator:
+    <<: *local-app
+    profiles: [operator]
+  screening:
+    <<: *local-app
+    profiles: [operator]
+    group_add: ["${DOCKER_GID:-0}"]
+    volumes:
+      - ${PILOT_STATE:?Set PILOT_STATE}:/state
+      - /var/run/docker.sock:/var/run/docker.sock
+volumes:
+  database:
+  database-socket:
