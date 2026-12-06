@@ -22,4 +22,4 @@ B1 and S1 cover AP and tax-adviser perspectives. The discovery target is three t
 - Können wir mit freigegebenen Beispieldaten zeigen, welche CSV-Datei das ERP ausgibt und wie die Kanzlei Buchung und Originalbeleg abgleicht?
 - Woran würde die Geschäftsführung nach zehn Arbeitstagen erkennen, ob der Vorschlagsbetrieb fortgesetzt werden soll?
 
-[Discovery decisions #3](https://github.com/artemsemdev/erechnung-ai/issues/3) · [Customer pilot #33](https://github.com/artemsemdev/erechnung-ai/issues/33)
+[Discovery decisions #3](https://github.com/artemsemdev/erechnung-ai/issues/3) · [Portfolio decision](../pilot/portfolio-closeout.md) · [Future pilot procedure](../pilot/kundenpilot.de.md)

@@ -1,8 +1,8 @@
 # M3 pilot scorecard and decisions
 
-**Portfolio candidate.** Proceed to the v0.1.0 tag gate. The synthetic and public inputs completed the supported AP and outbound paths on the Linux amd64 rehearsal profile. Publication requires the tag workflow's exact-source verification, image scan, clean archive load and repeated offline rehearsal. [Acceptance plan](../acceptance.md) · [Offline rehearsal](offline-rehearsal.md)
+**Portfolio result.** The v0.1.0 release passed exact-source verification, image scanning, clean archive load and the repeated Linux amd64 rehearsal. The table retains the measured public and synthetic cases. [Release workflow](https://github.com/artemsemdev/erechnung-ai/actions/runs/47596831233) · [Portfolio closeout](portfolio-closeout.md)
 
-**Customer pilot.** Pending. The application issued and replayed the EXTF file under its file-contract checks. The named DATEV import, reconciliation and supervised customer observations are open. Hardware, tax and active-time results need the agreed site profile and an authorized operator. [DATEV qualification #26](https://github.com/artemsemdev/erechnung-ai/issues/26) · [Customer pilot #33](https://github.com/artemsemdev/erechnung-ai/issues/33)
+**Customer pilot decision.** Deferred. The portfolio verifies the export and local reconciliation. A named external importer, site configuration and human timing observations are requirements for a future pilot. [Local EXTF proof](datev-qualification.de.md) · [Future pilot procedure](kundenpilot.de.md)
 
 | Acceptance signal | Observed on the declared fixtures | Decision |
 | --- | --- | --- |

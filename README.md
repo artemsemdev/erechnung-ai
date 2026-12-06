@@ -1,36 +1,34 @@
 # erechnung-ai
 
-**Local-first e-invoicing for German mid-sized businesses.** A reference implementation for turning incoming invoices into reviewable accounting drafts and issuing validated ZUGFeRD from ERP data.
+**Local-first e-invoicing for German mid-sized businesses.** Receive structured invoices and scans, review them with source evidence, export an approved booking batch, and issue validated ZUGFeRD from ERP data.
 
 [![Repository checks](https://github.com/artemsemdev/erechnung-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/artemsemdev/erechnung-ai/actions/workflows/ci.yml) [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Delivery scope](docs/scope.md) · [Roadmap](ROADMAP.md) · [Delivery board](https://github.com/users/artemsemdev/projects/4/views/3) · [Reference invoices](samples/README.md)
+[Review the case and evidence](docs/pilot/portfolio-closeout.md) · [Replay offline](docs/pilot/v0.1.0-walkthrough.md) · [Download v0.1.0](https://github.com/artemsemdev/erechnung-ai/releases/tag/v0.1.0) · [Architecture](docs/architecture/README.md)
+
+**Portfolio status.** The public case is complete. It uses official reference invoices and synthetic fixtures. A live company pilot, DATEV importer compatibility and human time savings require site evidence. [Deployment decision](docs/pilot/portfolio-closeout.md#evidence-required-for-a-future-site)
 
 ## Why it exists
 
-An accounts payable team can receive XRechnung XML, a ZUGFeRD PDF with embedded invoice data, and scanned invoices in the same week. Each document needs checking before the tax adviser can import a booking batch into DATEV. This project tests whether one company-managed server can reduce manual entry while giving reviewers a clear record of every figure and decision.
+An accounts payable team can receive XRechnung XML, a ZUGFeRD PDF and scanned invoices in the same week. Each document needs checking before handoff to accounting. Field interviews surfaced uncertainty around bank-detail changes, traceability to the original invoice and ERP issuance. Those findings shaped the bank-change hold, the local receipt and the early outbound proof. [Discovery decisions](docs/discovery/field-findings.md) · [German executive brief](docs/pilot/entscheidungsvorlage.de.md)
 
 Germany's domestic B2B e-invoicing transition began in 2025. Reception and issuance are subject to different rules, scope and exceptions. [Federal Ministry of Finance FAQ](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
 
-## What the pilot delivers
+## What you can verify
 
 | Workflow | Deliverable |
 | --- | --- |
 | Receive a structured invoice | Read XRechnung UBL/CII and ZUGFeRD EN16931. Show validation results and trace fields to their XML source. |
 | Review a PDF or scan | Extract candidates locally. Show the source page, highlight missing or inconsistent fields, and allow correction before approval. |
-| Hand off to accounting | Propose accounts from a customer mapping and export an approved DATEV Buchungsstapel file. |
-| Issue an e-invoice | Map versioned ERP CSV to ZUGFeRD PDF/A-3 with embedded CII. Verify the container, profile and business values before release. |
-| Deploy and recover offline | Load the checksum-sealed release on Linux amd64. Replay the review workflow, restore originals and pending reviews, and verify export replay. |
+| Hand off to accounting | Generate a revision-bound EXTF file. Reconcile one published booking row to its original and see the wrong-amount control stop the comparison. [Local EXTF proof](docs/pilot/datev-qualification.de.md) |
+| Issue an e-invoice | Generate two ZUGFeRD PDF/A-3 invoices from a versioned ERP CSV. Compare embedded amounts with their inputs and show an invalid batch being withheld. [ERP fixture proof](docs/pilot/erp-fixture-fit.md) |
+| Deploy and recover offline | Load the verified release on Linux amd64. Restore four originals, a pending review and a quarantine, then reproduce the same EXTF without a duplicate booking row. [Recorded replay](https://github.com/artemsemdev/erechnung-ai/releases/download/v0.1.0/offline-rehearsal.json) |
 
-**Project stage.** The v0.1.0 portfolio release demonstrates screened intake, German-language review, approved EXTF generation and outbound ZUGFeRD on public and synthetic invoices. The scorecard records automated results. M4 provides the reconciliation and operating protocols for a named DATEV importer and a supervised company pilot. Both qualifications depend on external evidence. [Release v0.1.0](https://github.com/artemsemdev/erechnung-ai/releases/tag/v0.1.0) · [Measured scorecard](docs/pilot/scorecard.md) · [DATEV test protocol](docs/pilot/datev-qualification.de.md) · [Customer pilot](docs/pilot/kundenpilot.de.md)
-
-Follow the issue branches through implementation and integration. [M1 delivery history](docs/m1-delivery-history.md) · [M2 delivery history](docs/m2-delivery-history.md) · [M3 delivery history](docs/m3-delivery-history.md)
-
-The delivery plan includes supplier bank verification, an early ERP-to-ZUGFeRD proof and original-document traceability for accounting. [De-identified discovery notes](docs/discovery/field-findings.md) · [Decision brief for German executives](docs/pilot/entscheidungsvorlage.de.md)
+Start with the [recorded walkthrough](https://github.com/artemsemdev/erechnung-ai/releases/download/v0.1.0/walkthrough.log), then see the [measured scorecard](docs/pilot/scorecard.md) for what the reference corpus covers and where scans need manual review.
 
 ## Design
 
-[![Pilot target architecture. Screened intake routes supplier files to structured or visual processing, or places them on hold. Human approval gates the DATEV handoff. The separate outbound path validates ZUGFeRD before release.](docs/architecture/pilot.svg)](docs/architecture/README.md)
+[![System architecture. Screened intake routes supplier files to structured or visual processing, or places them on hold. Human approval gates the EXTF handoff. The separate outbound path validates ZUGFeRD before release.](docs/architecture/pilot.svg)](docs/architecture/README.md)
 
 - **Deterministic processing comes first.** Structured invoices bypass inference. Scans go to manual review by default. In the measured CPU experiment, Qwen recovered invoice IDs on four of six scans and abstained on all six gross amounts and IBANs. [Results and model decision](docs/decisions/0007-local-vision-profile.md) · [Failure analysis](docs/failure-analysis.md)
 - **Approval is bound to an invoice revision.** LangGraph and PostgreSQL resume pending reviews after a restart. An EXTF batch records the approved revision and mapping. Retrying a permitted download returns identical bytes.
@@ -62,6 +60,8 @@ The command records the original bytes and decision in a company-local SQLite fi
 
 Run `make check test` for fast checks, including unit and component tests. After `make fetch-samples PYTHON='uv run --locked python'`, run `make test-integration` for reference mapping and end-to-end tests with the installed command, SQLite and real KoSIT and Mustang validators. [Test suites, expected outcomes and exit codes](docs/m1-verification.md#test-suites) · [Schema](docs/architecture/intake-contract.md)
 
-## Contributing
+## Delivery history and handover
 
-Start with the [open issues](https://github.com/artemsemdev/erechnung-ai/issues) or see [how to contribute](CONTRIBUTING.md). Use the [security policy](SECURITY.md) for private vulnerability reports. The project is MIT-licensed. Third-party fixture terms are documented alongside the [samples](samples/README.md).
+Review the issue branches and milestone merges. [M1](docs/m1-delivery-history.md) · [M2](docs/m2-delivery-history.md) · [M3](docs/m3-delivery-history.md) · [M4](https://github.com/artemsemdev/erechnung-ai/commits/history/m4-portfolio-closeout) · [Delivery board](https://github.com/users/artemsemdev/projects/4/views/3)
+
+The [German operator guide](docs/pilot/betrieb-und-einfuehrung.de.md) covers installation and recovery. The [scope](docs/scope.md), [acceptance matrix](docs/acceptance.md), and [fixture catalog](samples/README.md) document supported cases and provenance. The repository is MIT-licensed. See [Contributing](CONTRIBUTING.md) and use the [security policy](SECURITY.md) for private vulnerability reports.

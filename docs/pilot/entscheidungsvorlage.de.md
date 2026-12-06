@@ -1,8 +1,8 @@
 # Entscheidungsvorlage für die Geschäftsführung
 
-**Entscheidung.** Lohnt sich ein beaufsichtigter Pilot für E-Rechnungen neben dem bestehenden ERP? Der Ansatz ist für Unternehmen interessant, die ihre Belege lokal verarbeiten müssen und deren bestehender Prozess eine Lücke beim Rechnungsausgang, bei der Prüfung oder bei der Übergabe an die Kanzlei aufweist.
+**Entscheidung.** Der öffentliche Referenzfall ist abgenommen. Ein Kundenpilot ist zurückgestellt. Der Ansatz kommt für Unternehmen infrage, die ihre Belege lokal verarbeiten müssen und deren bestehender Prozess eine Lücke beim Rechnungsausgang, bei der Prüfung oder bei der Übergabe an die Kanzlei aufweist. [Abschluss und Nachweise](portfolio-closeout.md)
 
-## Was der Pilot prüft
+## Was ein Kundenpilot prüfen würde
 
 Messen Sie im Vorschlagsbetrieb aktive Bearbeitungszeit und Wartezeit getrennt. Prüfen Sie einen synthetischen Beleg mit abweichenden Bankdaten, die Zuordnung einer Buchungszeile zum Original und eine aus dem ERP erzeugte, validierte ZUGFeRD-Rechnung. Die Freigabe liegt bei der Buchhaltung.
 
@@ -14,7 +14,7 @@ Messen Sie im Vorschlagsbetrieb aktive Bearbeitungszeit und Wartezeit getrennt. 
 | Kapazitätswert pro Monat | Freie Stunden × interner Vollkostensatz. Der Wert beschreibt nutzbare Kapazität. Ein zahlungswirksamer Vorteil erfordert eine konkrete Umsetzung. |
 | Amortisationsdauer | Einmaliger Aufwand für Einrichtung, Integration und Schulung ÷ (nachgewiesener monatlicher Nutzen minus laufender Aufwand für Hardware, Betrieb und Support). Berechnung bei positivem Monatsnetto. |
 
-Belegvolumen, Zeitdifferenz, Kostensätze und Betriebsaufwand werden im Pilot erhoben. Ein belastbarer Eurobetrag und Amortisationszeitpunkt stehen aus. Skonto und vermiedene Schäden werden erst bei belastbarer betrieblicher Evidenz bewertet und getrennt ausgewiesen.
+Ein belastbarer Eurobetrag und eine Amortisationsdauer erfordern gemessene Zeiten und Volumen sowie Kostenwerte des Standorts. Ein künftiger Pilot erhebt diese Werte. Skonto und vermiedene Schäden werden bei belastbarer betrieblicher Evidenz getrennt ausgewiesen.
 
 ## Wann eine Standardlösung sinnvoller ist
 

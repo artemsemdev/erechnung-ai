@@ -20,4 +20,4 @@ The first portfolio release covers local accounts payable review, approved EXTF 
 
 - Ship a sealed image archive, three CycloneDX SBOMs, Trivy reports, checksums and a release-specific terminal walkthrough.
 - Document deployment, scanner provisioning, backup and restore, and rollback in the [German operator guide](https://github.com/artemsemdev/erechnung-ai/blob/v0.1.0/docs/pilot/betrieb-und-einfuehrung.de.md).
-- Track the [DATEV importer qualification](https://github.com/artemsemdev/erechnung-ai/issues/26) and the [supervised company pilot](https://github.com/artemsemdev/erechnung-ai/issues/33) as M4 work.
+- The [portfolio closeout](docs/pilot/portfolio-closeout.md) links the local EXTF reconciliation and the conditions for any future DATEV importer qualification or supervised company pilot.
