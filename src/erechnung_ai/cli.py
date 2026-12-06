@@ -78,6 +78,16 @@ def main(argv: list[str] | None = None) -> int:
     erp = actions.add_parser("map-erp", help="Validate and map one ERP CSV batch.")
     erp.add_argument("csv", type=Path)
     erp.add_argument("--erp-profile", type=Path, required=True)
+    outbound = actions.add_parser(
+        "issue-erp", help="Issue verified outbound ZUGFeRD from a local batch."
+    )
+    outbound.add_argument("csv", type=Path)
+    outbound.add_argument("--erp-profile", type=Path, required=True)
+    outbound.add_argument("--validators", type=Path, default=Path(".local/validators"))
+    outbound.add_argument(
+        "--outbound-store", type=Path, default=Path(".local/outbound/state.db")
+    )
+    outbound.add_argument("--output", type=Path, required=True)
     ingest = actions.add_parser("ingest", help="Submit one local invoice file.")
     ingest.add_argument("invoice", type=Path)
     ingest.add_argument(
@@ -153,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     review.add_argument("--datev-profile", type=Path)
     args = parser.parse_args(argv)
 
-    if args.action == "map-erp":
+    if args.action in {"map-erp", "issue-erp"}:
         try:
             batch = read_erp(args.csv, args.erp_profile)
         except ErpError as error:
@@ -162,6 +172,36 @@ def main(argv: list[str] | None = None) -> int:
             return _report_error(
                 "ERP_READ_FAILED", "Could not read the local ERP inputs."
             )
+        if args.action == "issue-erp":
+            from .outbound.release import MustangBuilder, OutboundFailure, OutboundStore
+
+            try:
+                store = OutboundStore(args.outbound_store)
+                builder = MustangBuilder(args.validators)
+                validator = JavaValidator(args.validators, timeout=90.0)
+                receipts = [
+                    store.issue(entry, builder, validator, args.output)
+                    for entry in batch
+                ]
+            except OutboundFailure as error:
+                return _report_error(
+                    error.code, "The outbound destination is unavailable."
+                )
+            except (OSError, sqlite3.Error):
+                return _report_error(
+                    "OUTBOUND_IO_FAILED", "Could not complete local issuance."
+                )
+            print(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "invoices": [
+                            entry.model_dump(mode="json") for entry in receipts
+                        ],
+                    }
+                )
+            )
+            return 0 if all(entry.status == "issued" for entry in receipts) else 3
         print(
             json.dumps(
                 {

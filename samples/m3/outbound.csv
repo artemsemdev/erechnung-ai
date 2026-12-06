@@ -1,4 +1,4 @@
-invoice_id;issue_date;due_date;currency;buyer_name;buyer_street;buyer_postcode;buyer_city;line_id;description;quantity;unit_price;vat_rate;allowance;allowance_rate
-SYN-OUT-001;2026-03-10;2026-03-24;EUR;Beispielhandel GmbH;Beispielweg 5;20095;Hamburg;1;Wartung und Material;2;50.00;19;10.00;19
-SYN-OUT-001;2026-03-10;2026-03-24;EUR;Beispielhandel GmbH;Beispielweg 5;20095;Hamburg;2;Fachbuch;1;50.00;7;10.00;19
-SYN-OUT-002;2026-03-11;2026-03-25;EUR;Pilotbüro GmbH;Übungsweg 3;80331;München;1;Kopien;3;0.335;19;0.00;
+invoice_id;issue_date;due_date;currency;delivery_date;buyer_name;buyer_street;buyer_postcode;buyer_city;line_id;description;quantity;unit_price;vat_rate;allowance;allowance_rate
+SYN-OUT-001;2026-03-10;2026-03-24;EUR;2026-03-09;Beispielhandel GmbH;Beispielweg 5;20095;Hamburg;1;Wartung und Material;2;50.00;19;10.00;19
+SYN-OUT-001;2026-03-10;2026-03-24;EUR;2026-03-09;Beispielhandel GmbH;Beispielweg 5;20095;Hamburg;2;Fachbuch;1;50.00;7;10.00;19
+SYN-OUT-002;2026-03-11;2026-03-25;EUR;2026-03-10;Pilotbüro GmbH;Übungsweg 3;80331;München;1;Kopien;3;0.335;19;0.00;
