@@ -1,0 +1,27 @@
+name: Maintainer release metadata
+on:
+  pull_request:
+    branches: [main, feat/m3-outbound-and-handover, eval/27-offline-recovery-rehearsal]
+    paths:
+      - '.github/workflows/m3-release-metadata.yml'
+      - 'release-please-config.json'
+      - '.release-please-manifest.json'
+      - 'scripts/release_metadata.sh'
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  propose:
+    name: Release Please dry run
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Propose version and changelog in read-only mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ${{ github.head_ref }}
+        run: bash scripts/release_metadata.sh "$GITHUB_REPOSITORY" "$SOURCE_BRANCH"
