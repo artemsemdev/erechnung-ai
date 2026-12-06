@@ -1,0 +1,58 @@
+{
+  "disk_full": {
+    "prior_receipts_preserved": 1,
+    "recovery_writes": 1,
+    "result": "SQLITE_FULL"
+  },
+  "duration_seconds": 67.15,
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "images": {
+    "erechnung-app:v0.1.0-ci": "sha256:ed0f1d250170ce09c3c56970ea4436c6d6e6e07360308930601df15314618a4d",
+    "erechnung-postgres:v0.1.0-ci": "sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71",
+    "erechnung-worker:v0.1.0-ci": "sha256:5656f0345852f4a992980905e94b7324d504c6e29d873cfe0bb3584c5ccaca80"
+  },
+  "isolation": {
+    "egress": "denied",
+    "host_file": "absent",
+    "interfaces": [
+      "lo"
+    ]
+  },
+  "model_outage": {
+    "reason": "LOCAL_MODEL_UNAVAILABLE",
+    "status": "needs_review"
+  },
+  "platform": "linux/amd64",
+  "restore": {
+    "checkpoint": "ap-demo-before-upgrade",
+    "decision_events": 5,
+    "extf_memberships_after_replay": 1,
+    "pending_reviews": 1,
+    "quarantined": 1,
+    "stable_extf_sha256": "1bd8a30219df785a343d9f1c13cc4da604a63a77099a34989d02a0234076004b",
+    "stable_outbound_pdfs": 2,
+    "stored_graph_checkpoints": 7,
+    "verified_originals": 4
+  },
+  "rollback": "Returned to the original instance after rejecting changed candidate configuration",
+  "scanner": "synthetic-canary-v1",
+  "scanner_recovery": {
+    "deferred_reason": "SCANNER_STALE",
+    "new_generation": 2
+  },
+  "schema_version": 1,
+  "scripted_review_seconds": 0.507,
+  "source_revision": "56a1933730e1799ccec061e8b055e5c4e9632fe2",
+  "synthetic_burst": {
+    "arrived": 500,
+    "completed": 500,
+    "completion_rate_per_second": 2132.06,
+    "drain_seconds": 0.235,
+    "driver": "SQLite admission and lease transactions with synthetic worker completions",
+    "intake_seconds": 0.201,
+    "max_queue_age_seconds": 0.234,
+    "retries": 0
+  },
+  "two_outbound_seconds": 13.547,
+  "version": "v0.1.0-ci"
+}

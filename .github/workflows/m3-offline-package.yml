@@ -34,7 +34,7 @@ jobs:
       - name: Load and start the offline deployment
         run: |
           docker image rm erechnung-app:v0.1.0-ci erechnung-worker:v0.1.0-ci erechnung-postgres:v0.1.0-ci
-          scripts/smoke_offline_bundle.sh "$RUNNER_TEMP/erechnung-bundle" "$RUNNER_TEMP/erechnung-rehearsal"
+          ERECHNUNG_REFRESH_FIXTURE=1 scripts/smoke_offline_bundle.sh "$RUNNER_TEMP/erechnung-bundle" "$RUNNER_TEMP/erechnung-rehearsal"
       - name: Retain the package manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

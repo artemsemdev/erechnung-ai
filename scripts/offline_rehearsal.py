@@ -211,7 +211,9 @@ def rehearse(bundle: Path, state: Path, project: str, output: Path) -> None:
     manifest = json.loads((bundle / "manifest.json").read_bytes())
     version = manifest["version"]
     app = f"erechnung-app:{version}"
-    worker = manifest["images"][f"erechnung-worker:{version}"]
+    worker = os.environ.get(
+        "ERECHNUNG_REHEARSAL_WORKER", manifest["images"][f"erechnung-worker:{version}"]
+    )
     original = Stack(bundle, state, project)
     original.wait()
     started = perf_counter()
@@ -412,6 +414,7 @@ def rehearse(bundle: Path, state: Path, project: str, output: Path) -> None:
             "platform": manifest["platform"],
             "host": platform.platform(),
             "images": manifest["images"],
+            "active_worker_image": worker,
             "scanner": manifest["scanner"]["revision"],
             "isolation": isolation,
             "disk_full": disk,
