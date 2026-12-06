@@ -8,7 +8,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/artemsemdev/erechnung-ai",
-      "revision": "6d45c1a8d349b28fbb28d5af4f53997eb568723d"
+      "revision": "a3e9447573b296dadc84caf8bafef9f3e5dcc4c4"
     }
   },
   "layout": { "mode": "auto" },
@@ -98,17 +98,17 @@
       "sublabel": "Versioned CSV",
       "pos": [28, 459],
       "size": [139, 62],
-      "sources": [{ "path": "docs/architecture/README.md", "line": 18 }]
+      "sources": [{ "path": "src/erechnung_ai/outbound/erp.py", "line": 258 }]
     },
     {
       "id": "outbound",
       "type": "backend",
       "label": "Outbound issuance",
-      "sublabel": "M3 · planned",
+      "sublabel": "Build · verify · release",
       "pos": [470, 459],
       "size": [198, 62],
       "explanation": "Map ERP rows, generate PDF/A-3 with embedded CII, then validate the container and profile. Compare the embedded critical values to the canonical invoice before releasing the file.",
-      "sources": [{ "path": "docs/architecture/README.md", "line": 18 }]
+      "sources": [{ "path": "src/erechnung_ai/outbound/release.py", "line": 146 }]
     },
     {
       "id": "hybrid-file",
@@ -117,7 +117,7 @@
       "sublabel": "PDF/A-3 · EN16931",
       "pos": [1036, 459],
       "size": [144, 62],
-      "sources": [{ "path": "docs/architecture/README.md", "line": 18 }]
+      "sources": [{ "path": "docs/architecture/outbound-issuance.md", "line": 8 }]
     }
   ],
   "boundaries": [

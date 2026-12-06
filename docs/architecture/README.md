@@ -1,6 +1,6 @@
 # System architecture
 
-**Status.** M2 delivers the inbound, review and EXTF paths below. The overview includes the planned M3 outbound path.
+**Status.** The v0.1.0 release includes screened intake, review, EXTF and validated ZUGFeRD issuance. The offline profile runs on a company-managed Linux amd64 host. [Release walkthrough](../pilot/v0.1.0-walkthrough.md)
 
 ## Context and trust boundaries
 
@@ -21,7 +21,7 @@ The scanner and document worker take one bounded file and have no network egress
 - **Visual extraction.** Prefer a text layer when evidence is sufficient. Send scans to human review by default. The opt-in model experiment checks candidate values and evidence against a bounded schema. [Model decision](../decisions/0007-local-vision-profile.md)
 - **Review and approval.** Business checks use decimals and explicit rounding. Decisions carry an invoice revision and the actor. Export membership and decision events are durable and idempotent.
 - **Supplier and booking controls.** Use explicit, versioned rules for recurring suppliers. Account selection, verified supplier master data, bank-detail holds and final approval are governed by domain code. The local model only proposes fields with evidence for visual input. [Bank-detail decision](../decisions/0004-supplier-bank-details.md)
-- **Outbound.** Convert ERP CSV to canonical values, generate PDF/A-3 with CII, validate the artifact, and cross-check extracted values against the canonical invoice before release.
+- **Outbound.** Convert ERP CSV to canonical values, generate PDF/A-3 with CII, validate the artifact, and cross-check extracted values against the canonical invoice before release. [ERP CSV contract](erp-csv-contract.md) · [Issuance and validation](outbound-issuance.md)
 
 ## Operational qualities
 
@@ -31,7 +31,7 @@ The scanner and document worker take one bounded file and have no network egress
 | Integrity | Test original-byte hashes, malformed-document routing, duplicate prevention, stale approval and export replay. |
 | Reliability | Rehearse restart while waiting for review, restore of originals and state, and validator/model timeout recovery. |
 | Explainability | Retain source references, rule codes, mapping versions and an audit event per financial decision. |
-| Maintainability | Version schemas, tool artifacts and rules. Keep release evidence reproducible from fixtures and a lockfile once application dependencies are introduced. |
+| Maintainability | Version schemas, tool artifacts and rules. Replay the release from pinned images, a lockfile and identified fixtures. |
 
 [Architecture decisions](../decisions/README.md) · [Evaluation](../evaluation.md)
 
