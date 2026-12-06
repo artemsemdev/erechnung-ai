@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "assisted": {
+        "confirmed_prefills": 8,
+        "entered_fields": 0,
+        "incorrect_prefills_corrected": 0,
+        "median_scripted_form_us": 14.416,
+        "timed_repetitions": 101
+      },
+      "id": "dev-clear",
+      "lane": "text_pdf",
+      "manual": {
+        "confirmed_prefills": 0,
+        "entered_fields": 8,
+        "incorrect_prefills_corrected": 0,
+        "median_scripted_form_us": 14.625,
+        "timed_repetitions": 101
+      },
+      "split": "development",
+      "unresolved": []
+    },
+    {
+      "assisted": {
+        "confirmed_prefills": 7,
+        "entered_fields": 0,
+        "incorrect_prefills_corrected": 0,
+        "median_scripted_form_us": 11.208,
+        "timed_repetitions": 101
+      },
+      "id": "hold-ambiguous",
+      "lane": "text_pdf",
+      "manual": {
+        "confirmed_prefills": 0,
+        "entered_fields": 7,
+        "incorrect_prefills_corrected": 0,
+        "median_scripted_form_us": 10.625,
+        "timed_repetitions": 101
+      },
+      "split": "held-out",
+      "unresolved": [
+        "gross"
+      ]
+    },
+    {
+      "assisted": {
+        "confirmed_prefills": 0,
+        "entered_fields": 8,
+        "incorrect_prefills_corrected": 0,
+        "median_scripted_form_us": 13.083,
+        "timed_repetitions": 101
+      },
+      "id": "hold-annotation",
+      "lane": "scan",
+      "manual": {
+        "confirmed_prefills": 0,
+        "entered_fields": 8,
+        "incorrect_prefills_corrected": 0,
+        "median_scripted_form_us": 12.958,
+        "timed_repetitions": 101
+      },
+      "split": "held-out",
+      "unresolved": []
+    }
+  ],
+  "dataset_sha256": "db9232ecea2fb595a80168e5d6e40ea2ccff6fc30287e6652f441533d59ca364",
+  "human_active_review_observations": 0,
+  "machine": "arm64",
+  "offline_evidence_sha256": "500347dcd09bea036cbbfa4acf089dc0bcce2f11f11ae68d00fc7e50f6244bc9",
+  "runtime": "3.13.18",
+  "scripted_application_review_seconds": 0.507,
+  "session": "scripted_synthetic"
+}
