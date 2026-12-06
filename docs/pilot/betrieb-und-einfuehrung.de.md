@@ -13,6 +13,8 @@
 
 Der Prüfplatz verwendet deutsche Bezeichnungen, sichtbare Tastaturbedienung und verständliche Sperrgründe mit Bezug zur Belegstelle. Bei Bankdatenabweichung bleibt der Vorgang gesperrt, bis der dokumentierte Stammdatenprozess abgeschlossen ist.
 
+Für die Kundenfreigabe hält der Sponsor die Standortentscheidungen und Messgrößen im internen Pilotprotokoll fest. Die Kanzlei dokumentiert den separaten Testimport und den Nachweis zum Originalbeleg. [Startfreigabe](kundenpilot.de.md#freigabe-vor-dem-start) · [Ausfüllvorlage](kundenpilot-protokoll.de.md) · [DATEV-Abnahme](datev-qualification.de.md)
+
 ## Störung und Wiederanlauf
 
 | Ereignis | Maßnahme | Erfolgskriterium |
