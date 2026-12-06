@@ -22,7 +22,7 @@ Germany's domestic B2B e-invoicing transition began in 2025. Reception and issua
 | Issue an e-invoice | Map versioned ERP CSV to ZUGFeRD PDF/A-3 with embedded CII. Verify the container, profile and business values before release. |
 | Deploy and recover offline | Load the checksum-sealed release on Linux amd64. Replay the review workflow, restore originals and pending reviews, and verify export replay. |
 
-**Project stage.** The v0.1.0 portfolio release demonstrates screened intake, German-language review, approved EXTF generation and outbound ZUGFeRD on public and synthetic invoices. The scorecard records automated results. M4 covers reconciliation in a named DATEV importer and a supervised company pilot. [Release v0.1.0](https://github.com/artemsemdev/erechnung-ai/releases/tag/v0.1.0) · [Measured scorecard](docs/pilot/scorecard.md) · [Acceptance evidence](docs/acceptance.md)
+**Project stage.** The v0.1.0 portfolio release demonstrates screened intake, German-language review, approved EXTF generation and outbound ZUGFeRD on public and synthetic invoices. The scorecard records automated results. M4 provides the reconciliation and operating protocols for a named DATEV importer and a supervised company pilot. Both qualifications depend on external evidence. [Release v0.1.0](https://github.com/artemsemdev/erechnung-ai/releases/tag/v0.1.0) · [Measured scorecard](docs/pilot/scorecard.md) · [DATEV test protocol](docs/pilot/datev-qualification.de.md) · [Customer pilot](docs/pilot/kundenpilot.de.md)
 
 Follow the issue branches through implementation and integration. [M1 delivery history](docs/m1-delivery-history.md) · [M2 delivery history](docs/m2-delivery-history.md) · [M3 delivery history](docs/m3-delivery-history.md)
 
