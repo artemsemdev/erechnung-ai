@@ -37,7 +37,7 @@ The scanner and document worker take one bounded file and have no network egress
 
 ## What to generalize after three deployments
 
-Compare ERP column maps, exception rules, user roles and connector maintenance across three actual customer deployments. Move recurring mapping differences into versioned configuration with fixture-based validation. Extract a connector interface once two supported integrations need the same lifecycle and error contract. A read-only MCP interface is a candidate if multiple deployments need authorized invoice-status queries. Customer-specific tax and approval policy stays explicit at each installation. [Follow-on integrations #23](https://github.com/artemsemdev/erechnung-ai/issues/23)
+Compare ERP column maps, exception rules, user roles and connector maintenance across three actual customer deployments. Move recurring mapping differences into versioned configuration with fixture-based validation. Extract a connector interface once two supported integrations need the same lifecycle and error contract. A read-only MCP interface is a candidate if multiple deployments need authorized invoice-status queries. Customer-specific tax and approval policy stays explicit at each installation. The next verification is a single owner-approved ERP export. [Integration decision](integration-assessment.md) · [ERP proof #88](https://github.com/artemsemdev/erechnung-ai/issues/88)
 
 ## Update the diagrams
 
