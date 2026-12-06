@@ -3,7 +3,7 @@ UV ?= uv
 UV_RUN = $(UV) run --locked --extra review
 QUALITY_PATHS = src tests scripts samples/m1/generate.py samples/m2/generate_corpus.py
 
-.PHONY: check check-invoice-data check-code test test-unit test-component test-reference \
+.PHONY: check check-invoice-data check-code test test-unit test-component test-reference demo test-demo \
 	test-e2e test-integration test-worker test-reviewdb fetch-samples fetch-validators
 check: check-invoice-data
 	cd samples && shasum -a 256 -c SHA256SUMS
@@ -20,6 +20,12 @@ fetch-samples:
 
 fetch-validators:
 	$(UV_RUN) python scripts/fetch_validators.py
+
+demo: check fetch-validators
+	$(UV_RUN) python scripts/run_demo.py
+
+test-demo: check fetch-validators
+	$(UV_RUN) python scripts/run_demo.py --check
 
 test: check-code test-unit test-component
 
