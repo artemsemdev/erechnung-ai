@@ -1,0 +1,86 @@
+name: Publish tagged offline release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Verify the tag, scan images and replay the imported bundle
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify annotated tag and exact source
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 scripts/verify_release_tag.py "$RELEASE_TAG"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          enable-cache: false
+      - name: Install pinned Trivy
+        run: bash scripts/provision_trivy.sh
+      - name: Build sealed bundle and check image vulnerabilities
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          bundle="$RUNNER_TEMP/erechnung-bundle"
+          mkdir -m 700 "$RUNNER_TEMP/release-assets"
+          scripts/build_offline_bundle.sh "$RELEASE_TAG" "$bundle"
+          for profile in app worker postgres; do
+            result="$RUNNER_TEMP/release-assets/$profile-trivy.json"
+            trivy image --disable-telemetry --image-src docker --timeout 7m --scanners vuln --format json \
+              --output "$result" "erechnung-$profile:$RELEASE_TAG"
+            jq -e '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL" and ((.FixedVersion // "") | length > 0))] | length == 0' "$result"
+          done
+          docker image rm "erechnung-app:$RELEASE_TAG" "erechnung-worker:$RELEASE_TAG" "erechnung-postgres:$RELEASE_TAG"
+          scripts/smoke_offline_bundle.sh "$bundle" "$RUNNER_TEMP/release-evidence"
+      - name: Assemble verified release assets
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          bundle="$RUNNER_TEMP/erechnung-bundle"
+          assets="$RUNNER_TEMP/release-assets"
+          tar --directory "$bundle" -czf "$assets/erechnung-ai-$RELEASE_TAG-linux-amd64.tar.gz" .
+          cp "$bundle/manifest.json" "$bundle/"*.cdx.json "$assets/"
+          cp "$RUNNER_TEMP/release-evidence/"* "$assets/"
+          cp CHANGELOG.md "$assets/RELEASE-NOTES.md"
+          cd "$assets"
+          for path in *; do sha256sum "$path"; done > "$RUNNER_TEMP/release-checksums"
+          mv "$RUNNER_TEMP/release-checksums" SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verified-release-assets
+          path: ${{ runner.temp }}/release-assets/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  publish:
+    name: Verify uploaded assets and publish one release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: verified-release-assets
+          path: ${{ runner.temp }}/release-assets
+      - name: Publish only after verifying the draft and asset digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bash scripts/publish_release.sh "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$RUNNER_TEMP/release-assets"
