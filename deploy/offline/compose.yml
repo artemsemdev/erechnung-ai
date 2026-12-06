@@ -8,7 +8,7 @@ x-local-app: &local-app
   security_opt: [no-new-privileges:true]
   pids_limit: 96
   mem_limit: 1536m
-  tmpfs: [/tmp:rw,nosuid,nodev,size=384m]
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=384m"]
   volumes:
     - ${PILOT_STATE:?Set PILOT_STATE to a private absolute directory}:/state
     - database-socket:/var/run/postgresql
