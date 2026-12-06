@@ -76,6 +76,8 @@ jobs:
         run: |
           PYTEST_ADDOPTS="--junitxml=$RUNNER_TEMP/m2-worker.xml" \
             ERECHNUNG_WORKER_IMAGE="$(cat "$RUNNER_TEMP/erechnung-worker.id")" make test-worker
+      - name: Replay the interactive demo through the actual AP routes
+        run: ERECHNUNG_DEMO_WORKER_IMAGE="$(cat "$RUNNER_TEMP/erechnung-worker.id")" make test-demo
       - name: Verify PostgreSQL review persistence
         run: |
           fixture_container=erechnung-ci-review-db

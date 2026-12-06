@@ -22,7 +22,7 @@ def _private(file: Path, value: str) -> None:
         handle.write(value + "\n")
 
 
-def prepare(state: Path) -> None:
+def prepare(state: Path, fixtures: Path = ROOT) -> None:
     location = state / "config"
     location.mkdir(mode=0o700)
     reviewer, security = token_urlsafe(27), token_urlsafe(27)
@@ -38,8 +38,10 @@ def prepare(state: Path) -> None:
         location / "fixture-login.json",
         json.dumps({"reviewer": reviewer, "security": security}),
     )
-    shutil.copyfile(ROOT / "m2/booking-skr03.json", location / "booking.json")
-    shutil.copyfile(ROOT / "m2/datev-profile.synthetic.json", location / "datev.json")
+    shutil.copyfile(fixtures / "m2/booking-skr03.json", location / "booking.json")
+    shutil.copyfile(
+        fixtures / "m2/datev-profile.synthetic.json", location / "datev.json"
+    )
     _private(
         location / "supplier-master.json",
         json.dumps(
